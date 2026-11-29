@@ -1,7 +1,7 @@
 ---
 title: "Alpine Linux: the maintainer workflow"
 url: https://perrotta.dev/2025/04/alpine-linux-the-maintainer-workflow/
-last_updated: 2026-01-03
+last_updated: 2026-11-29
 ---
 
 
@@ -20,7 +20,7 @@ First I get an email notification from "Alpine Package DB":
 >
 > This is an automatic message send from pkgs.alpinelinux.org
 > One or more of your aports have been flagged out of date based on
-> Anitya monitoring system <https://release-monitoring.org/>
+> Anitya monitoring system https://release-monitoring.org/
 >
 > argocd current: 2.14.2-r1 new: 2.14.9
 >
