@@ -27,6 +27,7 @@
 ## Blog Posts
 
 
+- [hunk: review diffs in the terminal](https://perrotta.dev/2026/11/hunk-review-diffs-in-the-terminal/) (2026-11-28)
 - [jo: create JSON from shell arguments](https://perrotta.dev/2026/11/jo-create-json-from-shell-arguments/) (2026-11-22)
 - [maccy: pinned items instead of private espanso snippets](https://perrotta.dev/2026/11/maccy-pinned-items-instead-of-private-espanso-snippets/) (2026-11-08)
 - [macos: meetingbar for calendar events](https://perrotta.dev/2026/11/macos-meetingbar-for-calendar-events/) (2026-11-07)
@@ -1408,17 +1409,17 @@
 - [Argocd](https://perrotta.dev/tags/argocd/) (23 posts)
 - [Aws](https://perrotta.dev/tags/aws/) (13 posts)
 - [Bestof](https://perrotta.dev/tags/bestof/) (201 posts)
-- [Bloggify](https://perrotta.dev/tags/bloggify/) (70 posts)
+- [Bloggify](https://perrotta.dev/tags/bloggify/) (71 posts)
 - [Bytebytego](https://perrotta.dev/tags/bytebytego/) (42 posts)
 - [Claude](https://perrotta.dev/tags/claude/) (62 posts)
 - [Coding](https://perrotta.dev/tags/coding/) (30 posts)
 - [Degoogling](https://perrotta.dev/tags/degoogling/) (10 posts)
-- [Dev](https://perrotta.dev/tags/dev/) (1270 posts)
+- [Dev](https://perrotta.dev/tags/dev/) (1271 posts)
 - [Docker](https://perrotta.dev/tags/docker/) (13 posts)
 - [Fosdem](https://perrotta.dev/tags/fosdem/) (6 posts)
 - [Gaming](https://perrotta.dev/tags/gaming/) (16 posts)
 - [Ghostty](https://perrotta.dev/tags/ghostty/) (9 posts)
-- [Git](https://perrotta.dev/tags/git/) (80 posts)
+- [Git](https://perrotta.dev/tags/git/) (81 posts)
 - [Kubernetes](https://perrotta.dev/tags/kubernetes/) (53 posts)
 - [Leetcode](https://perrotta.dev/tags/leetcode/) (207 posts)
 - [Legacy](https://perrotta.dev/tags/legacy/) (186 posts)
