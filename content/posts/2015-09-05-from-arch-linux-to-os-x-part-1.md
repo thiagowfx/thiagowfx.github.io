@@ -14,12 +14,12 @@ tags:
 
 If you ever lose your hardware for some reason...
 
-<https://support.apple.com/en-us/HT204756>
+https://support.apple.com/en-us/HT204756
 *Caveat*: your location must be shared with Apple. Of course...
 
 ## Wipe the Dashboard (or at least pretend to wipe it)
 
-<http://www.tekrevue.com/tip/disable-dashboard-os-x/>
+http://www.tekrevue.com/tip/disable-dashboard-os-x/
 
 Really. It is entirely useless. Three things from it are available elsewhere:
 (a) calendar (app); (b) temperature (notifications center); (c) calculator -->
@@ -29,11 +29,11 @@ python prompt!
 
 Why, you ask?
 
-- <https://apple.stackexchange.com/questions/18757/what-are-the-implications-in-speed-and-battery-life-while-using-filevault-2>
-- <http://coolestguidesontheplanet.com/reset-forgotten-admin-password-mac-osx/>
-- <https://support.apple.com/en-us/HT204837>
-- <http://www.theguardian.com/technology/2014/oct/17/apple-defies-fbi-encryption-mac-osx>
-- *Bonus*: <https://itnerd.wordpress.com/2008/05/22/how-to-take-your-laptop-through-us-customs/>
+- https://apple.stackexchange.com/questions/18757/what-are-the-implications-in-speed-and-battery-life-while-using-filevault-2
+- http://coolestguidesontheplanet.com/reset-forgotten-admin-password-mac-osx/
+- https://support.apple.com/en-us/HT204837
+- http://www.theguardian.com/technology/2014/oct/17/apple-defies-fbi-encryption-mac-osx
+- *Bonus*: https://itnerd.wordpress.com/2008/05/22/how-to-take-your-laptop-through-us-customs/
 
 But only if you're a privacy/security freak like me. Also, this way you prevent
 a random person from just rebooting your Mac into recovery mode and then
@@ -45,7 +45,7 @@ don't use some encryption scheme such as dm-crypt.
 
 ## OS X Guide
 
-<http://sourabhbajaj.com/mac-setup/Homebrew/Cask.html>
+http://sourabhbajaj.com/mac-setup/Homebrew/Cask.html
 
 Well curated. But you should still pay attention to what is written in there.
 Don't just blindly follow all the instructions. You don't need everything that
@@ -90,7 +90,7 @@ use most.
 
 ## Is this post too short for you?
 
-- <https://github.com/drduh/OS-X-Yosemite-Security-and-Privacy-Guide>
+- https://github.com/drduh/OS-X-Yosemite-Security-and-Privacy-Guide
 
 ## What's next?
 

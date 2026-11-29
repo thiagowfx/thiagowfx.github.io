@@ -17,9 +17,9 @@ usually manage them all from a single Gmail account, with a little help of POP3
 mail accounts). The point is, while I don't have to manually check every account
 – just the main one –, I still depend on the web interface of Gmail. In a
 scenario like this, two-step verification with [Google
-Authenticator](<https://code.google.com/p/google-authenticator/>) is a must. No
+Authenticator](https://code.google.com/p/google-authenticator/) is a must. No
 problem, but what about mail clients? Currently I'm very happy with [Claws
-Mail](<http://www.claws-mail.org/>); it is simple and gets the job done.
+Mail](http://www.claws-mail.org/); it is simple and gets the job done.
 Thunderbird is not a software that I personally enjoy, but I find it great to
 set up (for example) for my family, since it is GUI friendly. Now, while Claws
 Mail is reasonably elegant, it is not something that I use in a daily basis. Not

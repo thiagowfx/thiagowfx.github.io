@@ -26,7 +26,7 @@ Also, it should be portable across several (if not all) *unixes*.
 
 To clone my dotfiles in a new machine, it is just a matter of:
 
-- `git clone` the right repo (<https://github.com/thiagowfx/dotfiles>)
+- `git clone` the right repo (https://github.com/thiagowfx/dotfiles)
 - have the `rcm` tools in your system – either through a package, or compiled in
   a local directory temporarily (it uses the autotools toolchain)
 

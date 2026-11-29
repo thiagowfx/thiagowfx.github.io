@@ -42,7 +42,7 @@ traces of old applications. Kill them all.
 
 ## Quicklook Plug-ins
 
-<https://github.com/sindresorhus/quick-look-plugins>: makes the finder
+https://github.com/sindresorhus/quick-look-plugins: makes the finder
 previewing experience better overall. Don't install all of those, though! Just
 the ones you really think you'd ever use. I'd recommend using brew ask to do
 that. Also, do a `qlmanage -r` after installing those plug-ins to force

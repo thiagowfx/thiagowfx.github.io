@@ -10,7 +10,7 @@ Accepted
 
 ## Context
 
-Some posts should reach only RSS subscribers — small notes, half-baked thoughts, replies, "between-post" content. The pattern was popularized by Terence Eden's "RSS Club" post (<https://shkspr.mobi/blog/2026/04/welcome-to-rss-club/>): the post is in the feed, but is not linked from anywhere on the website. The only way to find it is to subscribe.
+Some posts should reach only RSS subscribers — small notes, half-baked thoughts, replies, "between-post" content. The pattern was popularized by Terence Eden's "RSS Club" post (https://shkspr.mobi/blog/2026/04/welcome-to-rss-club/): the post is in the feed, but is not linked from anywhere on the website. The only way to find it is to subscribe.
 
 Hugo does not provide this out of the box. The existing `rss.xml` template supports the inverse — `rss: false` excludes a post from the feed while it remains on the site. There is no symmetric mechanism for the reverse.
 

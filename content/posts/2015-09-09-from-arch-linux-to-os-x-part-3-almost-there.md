@@ -12,25 +12,25 @@ tags:
 
 ## Some of the data that your Mac automatically shares with Apple
 
-<https://github.com/fix-macosx/yosemite-phone-home>
+https://github.com/fix-macosx/yosemite-phone-home
 
 And there is nothing you can really do to fix this without installing
 third-party programs/applications.
 
 ## Startup Manager
 
-- <http://launchd.info/>
-- <https://developer.apple.com/library/mac/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html>
+- http://launchd.info/
+- https://developer.apple.com/library/mac/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html
 
 At a **first** glance, it looks like systemd is easier to grasp/digest than launchd. XML for configuration files, really?? In 2015???
 
 ## An overview of some commands available for the OS X command line
 
-<http://ss64.com/osx/>
+http://ss64.com/osx/
 
 ## Pacapt: if you don't feel comfortable using *homebrew*
 
-<https://github.com/icy/pacapt>
+https://github.com/icy/pacapt
 
 ## Must-have homebrew packages
 
@@ -58,7 +58,7 @@ not suit your purposes.
 
 ## Enable Finder 'open terminal here' feature
 
-<https://stackoverflow.com/questions/420456/open-terminal-here-in-mac-os-finder>
+https://stackoverflow.com/questions/420456/open-terminal-here-in-mac-os-finder
 
 ## Terminal.app theme
 

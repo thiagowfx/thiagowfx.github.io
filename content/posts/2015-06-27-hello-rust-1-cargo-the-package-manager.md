@@ -22,7 +22,7 @@ Think of it as C/C++ cmake, or make, or Scala's SBT (Simple Build Tool). You can
 put your project metadata and its build dependencies on a file which cargo can
 read and do cool stuff about it. This file is **Cargo.toml.**
 
-I remember seeing this TOML thing before: <https://github.com/toml-lang/toml>
+I remember seeing this TOML thing before: https://github.com/toml-lang/toml
 
 It is like a JSON or a YAML file; or, even better for our analogy purposes, like
 a `.ini` file. The contents of this file are just key/pair values, divided in

@@ -42,13 +42,13 @@ Para ver mais: man open.
 
 ## Instalando o gdb no OS X 10.10 ou 10.11
 
-<http://ntraft.com/installing-gdb-on-os-x-mavericks/>
+http://ntraft.com/installing-gdb-on-os-x-mavericks/
 
 Ótimo guia, inclusive para entender um pouco como funciona a Keychain do OS X.
 
 ## Instalando o Valgrind no OS X 10.10 ou 10.11
 
-<https://stackoverflow.com/questions/26564125/yosemite-and-valgrind>
+https://stackoverflow.com/questions/26564125/yosemite-and-valgrind
 
 *HEAD* = development version. É como instalar um pacote -git do AUR no Arch.
 

@@ -12,7 +12,7 @@ tags:
 
 ## /tmp
 
-<https://superuser.com/questions/187071/in-mac-os-x-how-often-is-tmp-deleted>
+https://superuser.com/questions/187071/in-mac-os-x-how-often-is-tmp-deleted
 
 It is not deleted after every reboot...but after three unused days instead, in a
 cron-like manner. Interesting, huh?
@@ -22,7 +22,7 @@ directory.
 
 ## Hidden files in finder
 
-<https://apple.stackexchange.com/questions/34871/how-to-view-root-directory-and-subdirectories-in-finder>
+https://apple.stackexchange.com/questions/34871/how-to-view-root-directory-and-subdirectories-in-finder
 
 See also: man chflags.
 
@@ -45,13 +45,13 @@ for free anyway, but again, don't do that, prefer to stick with the free –
     specially if open source too – applications instead. Here are a few
     additional links on that topic (warning: bloat):
 
-- <https://alternativeto.net/software/spectacle/?platform=mac>
-- <http://www.slant.co/topics/526/~what-is-the-best-window-manager-for-mac>
+- https://alternativeto.net/software/spectacle/?platform=mac
+- http://www.slant.co/topics/526/~what-is-the-best-window-manager-for-mac
 
 ## Security
 
-- <https://s3.amazonaws.com/s3.synack.com/Synack_Shakacon_OSX_Malware_Persistence.pdf>
+- https://s3.amazonaws.com/s3.synack.com/Synack_Shakacon_OSX_Malware_Persistence.pdf
 
 ## Index of (free) software for OS X
 
-- <http://www.zwodnik.com/software/os-x/>
+- http://www.zwodnik.com/software/os-x/

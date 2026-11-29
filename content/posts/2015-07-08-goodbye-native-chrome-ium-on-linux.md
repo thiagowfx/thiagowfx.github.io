@@ -31,7 +31,7 @@ that supports docker, and makes it unnecessary to install Chromium natively in
 your host platform.
 
 Yeah, of course there is an example:
-<https://www.youtube.com/watch?v=S9_pDMC0ses>
+https://www.youtube.com/watch?v=S9_pDMC0ses
 
 Under the scenes:
 
