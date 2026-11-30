@@ -27,6 +27,7 @@
 ## Blog Posts
 
 
+- [miniflux: missing dict_snowball after an alpine upgrade](https://perrotta.dev/2026/11/miniflux-missing-dict_snowball-after-an-alpine-upgrade/) (2026-11-30)
 - [hunk: review diffs in the terminal](https://perrotta.dev/2026/11/hunk-review-diffs-in-the-terminal/) (2026-11-28)
 - [jo: create JSON from shell arguments](https://perrotta.dev/2026/11/jo-create-json-from-shell-arguments/) (2026-11-22)
 - [maccy: pinned items instead of private espanso snippets](https://perrotta.dev/2026/11/maccy-pinned-items-instead-of-private-espanso-snippets/) (2026-11-08)
@@ -1407,12 +1408,12 @@
 
 - [Advent-of-Code](https://perrotta.dev/tags/advent-of-code/) (35 posts)
 - [Ai](https://perrotta.dev/tags/ai/) (140 posts)
-- [Alpine-Linux](https://perrotta.dev/tags/alpine-linux/) (30 posts)
+- [Alpine-Linux](https://perrotta.dev/tags/alpine-linux/) (31 posts)
 - [Anki](https://perrotta.dev/tags/anki/) (12 posts)
 - [Argocd](https://perrotta.dev/tags/argocd/) (23 posts)
 - [Aws](https://perrotta.dev/tags/aws/) (13 posts)
 - [Bestof](https://perrotta.dev/tags/bestof/) (201 posts)
-- [Bloggify](https://perrotta.dev/tags/bloggify/) (71 posts)
+- [Bloggify](https://perrotta.dev/tags/bloggify/) (72 posts)
 - [Bytebytego](https://perrotta.dev/tags/bytebytego/) (42 posts)
 - [Claude](https://perrotta.dev/tags/claude/) (62 posts)
 - [Coding](https://perrotta.dev/tags/coding/) (30 posts)
@@ -1436,7 +1437,7 @@
 - [Pre-Commit](https://perrotta.dev/tags/pre-commit/) (35 posts)
 - [Privacy](https://perrotta.dev/tags/privacy/) (62 posts)
 - [Security](https://perrotta.dev/tags/security/) (71 posts)
-- [Selfhosted](https://perrotta.dev/tags/selfhosted/) (14 posts)
+- [Selfhosted](https://perrotta.dev/tags/selfhosted/) (15 posts)
 - [Serenity](https://perrotta.dev/tags/serenity/) (290 posts)
 - [Socialmedia](https://perrotta.dev/tags/socialmedia/) (12 posts)
 - [Ssh](https://perrotta.dev/tags/ssh/) (9 posts)
