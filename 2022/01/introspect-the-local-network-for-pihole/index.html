@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en-us" id="root-html">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)">
+  <title class="title">Introspect the local network for Pihole | ¬ just serendipity 🍀</title><meta name="title" content="Introspect the local network for Pihole">
+<meta name="description" content="Recently I needed to figure out what the IP address of my pihole instance was in my Raspberry Pi in my local network.
+Finding the Raspberry Pi # nmap # nmap to …">
+<meta name="keywords" content="dev,"><meta property="og:url" content="https://perrotta.dev/2022/01/introspect-the-local-network-for-pihole/">
+	<meta property="og:site_name" content="¬ just serendipity 🍀">
+	<meta property="og:title" content="Introspect the local network for Pihole">
+	<meta property="og:description" content="Recently I needed to figure out what the IP address of my pihole instance was in my Raspberry Pi in my local network.
+Finding the Raspberry Pi # nmap # nmap to the rescue!
+shell # nmap -sS 192.168.1.1-255 | tee network.txt | less The relevant snippets to the pihole look like this:">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2022-01-23T13:34:58-05:00">
+		<meta property="article:modified_time" content="2026-03-12T01:52:01+01:00">
+		<meta property="article:tag" content="Dev">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Introspect the local network for Pihole">
+	<meta name="twitter:description" content="Recently I needed to figure out what the IP address of my pihole instance was in my Raspberry Pi in my local network.
+Finding the Raspberry Pi # nmap # nmap to the rescue!
+shell # nmap -sS 192.168.1.1-255 | tee network.txt | less The relevant snippets to the pihole look like this:">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Introspect the local network for Pihole",
+      "description": "Recently I needed to figure out what the IP address of my pihole instance was in my Raspberry Pi in my local network.\nFinding the Raspberry Pi # nmap # nmap to …",
+      "url": "https://perrotta.dev/2022/01/introspect-the-local-network-for-pihole/",
+      "datePublished": "2022-01-23T13:34:58-05:00",
+      "dateModified": "2026-03-12T01:52:01+01:00",
+      "author": {"@type":"Person","name":"Thiago Perrotta","url":"https://perrotta.dev/"},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://perrotta.dev/2022/01/introspect-the-local-network-for-pihole/"
+      },"keywords": ["dev"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [{"@type":"ListItem","item":"https://perrotta.dev","name":"Home","position":1},{"@type":"ListItem","item":"https://perrotta.dev/posts/","name":"Posts","position":2},{"@type":"ListItem","name":"Introspect the local network for Pihole","position":3}]
+    }
+  ]
+}
+</script><meta name="referrer" content="no-referrer-when-downgrade">
+  <link rel="icon" href="https://perrotta.dev/favicon.ico"><link rel="canonical" href="https://perrotta.dev/2022/01/introspect-the-local-network-for-pihole/"><link rel="alternate" type="text/markdown" href="https://perrotta.dev/2022/01/introspect-the-local-network-for-pihole/index.md" title="Introspect the local network for Pihole"><link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="CC BY-NC-SA 4.0">
+  <link rel="author" href="https://perrotta.dev/" title="Thiago Perrotta"><link rel="stylesheet" href="/css/site.min.0f0ea1a10d0fe393b36da7477583034ec06f2e7e86c713218bff6f6911a77cbc.css">
+
+  <link rel="apple-touch-icon" href="https://perrotta.dev/apple-touch-icon.webp">
+</head>
+
+<body>
+  <div class="h-card" style="display:none;">
+    <a class="p-name u-url" href="https://perrotta.dev/">Thiago Perrotta</a>
+    <span class="p-nickname">thiagowfx</span><a class="u-email" href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;">&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;</a>
+    <img class="u-photo" src="https://perrotta.dev/thiagowfx.webp" alt="Thiago Perrotta">
+  </div>
+  <header>
+    <div class="header-top">
+      <a href="/" class="title" aria-label="not just serendipity">
+        <img src='https://perrotta.dev/thiagowfx.webp' alt="thiagowfx's avatar" width="32" height="32" fetchpriority="high">
+        <h1 class="title">¬ just serendipity 🍀<span class="visually-hidden"> (not just serendipity)</span></h1>
+      </a>
+      <div class="header-buttons">
+
+         <button id="search-toggle" aria-label="Search" title="Search (Ctrl/Cmd+K)">
+           <span id="search-toggle-icon">🔍</span>
+         </button>
+         <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+           <span id="theme-toggle-icon">☀️</span>
+         </button>
+       </div>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="/tags/bestof/">
+        <span class="nav-text">★</span>
+      </a>
+      <a href="/tags/bloggify/">
+        <span class="nav-text">🤖</span>
+      </a>
+      <a href="/posts/">
+        <span class="nav-text">Blog</span>
+      </a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-trigger" popovertarget="nav-dropdown-menu">
+          <span class="nav-text">More</span>
+          <span class="nav-dropdown-arrow">▼</span>
+        </button>
+        <div id="nav-dropdown-menu" class="nav-dropdown-menu" popover>
+          <a href="/search/" class="nav-dropdown-item">🔍 Search</a>
+          <a href="/blogroll/" class="nav-dropdown-item">📰 Blogroll</a>
+          <a href="/tags/" class="nav-dropdown-item">🏷️ Tags</a>
+          <a href="/categories/" class="nav-dropdown-item">📂 Categories</a>
+          <a href="/calendar/" class="nav-dropdown-item">📅 Calendar</a>
+          <a href="/graph/" class="nav-dropdown-item">🕸️ Graph</a>
+          <a href="/random/" class="nav-dropdown-item">🎲 Random</a>
+          <a href="/books/" class="nav-dropdown-item">📚 Books</a>
+          <a href="/tv-shows/" class="nav-dropdown-item">📺 TV Shows</a>
+          <a href="/projects/" class="nav-dropdown-item">🛠️ Projects</a>
+          <a href="/pomodoro/" class="nav-dropdown-item">🍅 Pomodoro</a>
+          <a href="/radio/" class="nav-dropdown-item">📻 Radio</a>
+          <a href="/cursed-knowledge/" class="nav-dropdown-item">👻 Cursed Knowledge</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+<script>
+  document.addEventListener('keydown', function(event) {
+    if (event.target.closest('input:not([type="hidden"]), textarea, [contenteditable="true"]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'j' || event.key === 'ArrowLeft') {
+      const prev = document.querySelector('[data-nav="prev"]');
+      if (prev && prev.href) window.location.href = prev.href;
+    } else if (event.key === 'k' || event.key === 'ArrowRight') {
+      const next = document.querySelector('[data-nav="next"]');
+      if (next && next.href) window.location.href = next.href;
+    }
+  });
+</script>
+<a href="https://perrotta.dev/2022/01/git-oops-i-forgot-to-add-this-thingy/" data-nav="prev" hidden></a>
+<a href="https://perrotta.dev/2022/01/alpine-linux-new-apkbuild-workflow/" data-nav="next" hidden></a>
+<article class="h-entry">
+<div class="article-header">
+  <h2>
+    <span class="p-name">Introspect the local network for Pihole</span>
+  </h2>
+  <div class="article-header-actions">
+      <button class="copy-markdown-btn" type="button" data-copy-markdown="/2022/01/introspect-the-local-network-for-pihole/index.md" data-copy-source="https://perrotta.dev/2022/01/introspect-the-local-network-for-pihole/" aria-label="Copy as Markdown" title="Copy as Markdown (Ctrl/Cmd/Alt-click to view source)">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <a class="view-markdown-link" href="/2022/01/introspect-the-local-network-for-pihole/index.md" aria-label="View as Markdown" title="View as Markdown">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></svg>
+      </a>
+    <button id="fullscreen-btn" class="fullscreen-btn" aria-label="Toggle fullscreen mode" title="Toggle fullscreen mode (f)">
+      <span id="fullscreen-icon">⛶</span>
+    </button>
+  </div>
+</div>
+<p>
+  
+  <span class="pubdate-single">
+    <time class="dt-published" datetime='2022-01-23T13:34:58-05:00'>
+      23 Jan, 2022
+    </time>
+     • 644 words   • 4 min 
+    
+    • updated <time datetime='2026-03-12'>12 Mar, 2026</time>
+    
+  </span>
+  
+</p>
+    <div class="old-entry-warning" role="note">
+      ⚠️ This post is over one year old. It may no longer be up to date or relevant. Opinions may have changed.
+    </div><div class="e-content"> <p>Recently I needed to figure out what the IP address of my <a href="https://pi-hole.net/">pihole</a>
+instance was in my <a href="https://www.raspberrypi.org/">Raspberry Pi</a> in my local network.</p>
+<h2 id="finding-the-raspberry-pi">
+  Finding the Raspberry Pi
+  <a class="heading-anchor" href="#finding-the-raspberry-pi" aria-label="Link to this section">#</a>
+</h2>
+<h3 id="nmap">
+  nmap
+  <a class="heading-anchor" href="#nmap" aria-label="Link to this section">#</a>
+</h3>
+<p><a href="https://nmap.org/"><code>nmap</code></a> to the rescue!</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># nmap -sS 192.168.1.1-255 | tee network.txt | less</span></span></span></code></pre></div>
+</div>
+<p>The relevant snippets to the pihole look like this:</p>
+<div class="codeblock" data-lang="text">
+   <div class="codeblock-header">
+     <span class="codeblock-language">text</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plaintext" data-lang="plaintext"><span class="line"><span class="cl">Nmap scan report for pi.hole (192.168.1.XX)
+</span></span><span class="line"><span class="cl">Host is up (0.0052s latency).
+</span></span><span class="line"><span class="cl">Not shown: 997 closed tcp ports (reset)
+</span></span><span class="line"><span class="cl">PORT   STATE SERVICE
+</span></span><span class="line"><span class="cl">22/tcp open  ssh
+</span></span><span class="line"><span class="cl">53/tcp open  domain
+</span></span><span class="line"><span class="cl">80/tcp open  http
+</span></span><span class="line"><span class="cl">MAC Address: AA:AA:AA:AA:AA:AA (Raspberry Pi Foundation)
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">Nmap scan report for pi.hole (192.168.1.YY)
+</span></span><span class="line"><span class="cl">Host is up (0.0059s latency).
+</span></span><span class="line"><span class="cl">Not shown: 997 closed tcp ports (reset)
+</span></span><span class="line"><span class="cl">PORT   STATE SERVICE
+</span></span><span class="line"><span class="cl">22/tcp open  ssh
+</span></span><span class="line"><span class="cl">53/tcp open  domain
+</span></span><span class="line"><span class="cl">80/tcp open  http
+</span></span><span class="line"><span class="cl">MAC Address: BB:BB:BB:BB:BB:BB (Raspberry Pi Foundation)</span></span></code></pre></div>
+</div>
+<p>There are two IP addresses, one for the ethernet interface (<code>eth0</code>) and the
+other for the wifi (<code>wlan0</code>). Later on I would disable the wifi interface.</p>
+<p>The 3 open ports are for services you would expect in a pihole:</p>
+<ul>
+<li><code>ssh</code> (port 22) for remote access / debugging / troubleshooting</li>
+<li>DNS server (port 53) for the <code>dnsmasq</code> server that pihole uses underneath for adblocking</li>
+<li>HTTP server (port 80) for the <a href="http://pi.hole/admin">http://pi.hole/admin</a> web management UI</li>
+</ul>
+<h3 id="ip">
+  ip
+  <a class="heading-anchor" href="#ip" aria-label="Link to this section">#</a>
+</h3>
+<p>Another way is to use the <code>ip</code> command. In particular, <code>ip neigh</code> lists the
+neighbours, one of which should be the pihole.</p>
+<h2 id="testing-the-pihole">
+  Testing the pihole
+  <a class="heading-anchor" href="#testing-the-pihole" aria-label="Link to this section">#</a>
+</h2>
+<p>One effective way to test the pihole is to see if <code>analytics.google.com</code> is
+blocked. There are several ways to do so:</p>
+<ol>
+<li><code>ping</code> should return a local address like <code>127.0.0.1</code> or <code>0.0.0.0</code>.</li>
+</ol>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">$ ping analytics.google.com
+</span></span><span class="line"><span class="cl">PING analytics.google.com <span class="o">(</span>127.0.0.1<span class="o">)</span> 56<span class="o">(</span>84<span class="o">)</span> bytes of data.
+</span></span><span class="line"><span class="cl"><span class="m">64</span> bytes from localhost <span class="o">(</span>127.0.0.1<span class="o">)</span>: <span class="nv">icmp_seq</span><span class="o">=</span><span class="m">1</span> <span class="nv">ttl</span><span class="o">=</span><span class="m">64</span> <span class="nv">time</span><span class="o">=</span>0.023 ms
+</span></span><span class="line"><span class="cl"><span class="m">64</span> bytes from localhost <span class="o">(</span>127.0.0.1<span class="o">)</span>: <span class="nv">icmp_seq</span><span class="o">=</span><span class="m">2</span> <span class="nv">ttl</span><span class="o">=</span><span class="m">64</span> <span class="nv">time</span><span class="o">=</span>0.031 ms
+</span></span><span class="line"><span class="cl">^C
+</span></span><span class="line"><span class="cl">--- analytics.google.com ping statistics ---
+</span></span><span class="line"><span class="cl"><span class="m">2</span> packets transmitted, <span class="m">2</span> received, 0% packet loss, <span class="nb">time</span> 1002ms
+</span></span><span class="line"><span class="cl">rtt min/avg/max/mdev <span class="o">=</span> 0.023/0.027/0.031/0.004 ms</span></span></code></pre></div>
+</div>
+<ol start="2">
+<li>Ditto for a DNS lookup utility such as <code>dig</code>:</li>
+</ol>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">$ dig +short analytics.google.com
+</span></span><span class="line"><span class="cl">0.0.0.0</span></span></code></pre></div>
+</div>
+<p>Other ways: <code>drill</code>, <code>host</code>, <code>nslookup</code>, <code>systemd-resolve</code>.</p>
+<p>Websites to test whether your adblock blocklists are properly working:</p>
+<ul>
+<li><a href="https://d3ward.github.io/toolz/adblock.html">https://d3ward.github.io/toolz/adblock.html</a></li>
+<li><a href="https://adblock.turtlecute.org/">https://adblock.turtlecute.org/</a></li>
+</ul>
+<p>Alternatively, just visit any modern and large news corporation website, it will
+probably be full of ads.</p>
+<h2 id="troubleshooting-the-pihole">
+  Troubleshooting the pihole
+  <a class="heading-anchor" href="#troubleshooting-the-pihole" aria-label="Link to this section">#</a>
+</h2>
+<p>If DNS resolution fails from the pihole itself, run <code>pihole restartdns</code>. Then
+<code>ping google.com</code>. The ping should work, if it doesn&rsquo;t then there&rsquo;s a bigger
+problem, out of scope of this post. If the ping works now but stops working
+later on once you eventually reboot the Pi, consider triggering this command at
+startup via <code>cron</code> or a systemd timer.</p>
+<p>If DNS resolution works from the pihole but fails from a neighbouring device,
+double-check if the device is properly configured: its DNS should be set to the
+IP address of the pihole. Check these:</p>
+<ul>
+<li><code>/etc/resolv.conf</code></li>
+<li>If the system uses <code>systemd-resolved</code>, run <code>resolvectl</code>.</li>
+</ul>
+<p>Another possibility is that the pihole might be configured to only answer
+queries from <code>eth0</code>. Use the <a href="http://pi.hole/admin">http://pi.hole/admin</a> interface to ensure the
+pihole is configured to answer DNS queries from the local network.</p>
+<h2 id="setting-a-static-ip-in-the-pihole">
+  Setting a static IP in the pihole
+  <a class="heading-anchor" href="#setting-a-static-ip-in-the-pihole" aria-label="Link to this section">#</a>
+</h2>
+<p>There are several ways to do so, in order of recommendation:</p>
+<ul>
+<li>
+<p>Static DHCP lease from your router. If running a modem, this will likely not
+work. Prefer running a DHCP server from the pihole.</p>
+</li>
+<li>
+<p><code>dhcpcd</code>: This is typically done as part of the standard pihole setup.</p>
+</li>
+</ul>
+<div class="codeblock" data-lang="conf">
+   <div class="codeblock-header">
+     <span class="codeblock-language">/etc/dhcpcd.conf</span>
+     <span class="codeblock-actions"><span class="codeblock-lang-badge">conf</span> <button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-ini" data-lang="ini"><span class="line"><span class="cl"><span class="na">...</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># fallback to static profile on eth0</span>
+</span></span><span class="line"><span class="cl"><span class="c1">#interface eth0</span>
+</span></span><span class="line"><span class="cl"><span class="c1">#fallback static_eth0</span>
+</span></span><span class="line"><span class="cl"><span class="na">interface eth0</span>
+</span></span><span class="line"><span class="cl">        <span class="na">static ip_address</span><span class="o">=</span><span class="s">192.168.1.XX/24
+</span></span></span><span class="line"><span class="cl"><span class="s">        static routers=192.168.1.1
+</span></span></span><span class="line"><span class="cl"><span class="s">        static domain_name_servers=</span></span></span></code></pre></div>
+</div>
+<p>Note: Restart <code>dhcpcd</code> to apply: <code>systemctl restart dhcpcd</code>.</p>
+<ul>
+<li><code>/etc/network/interfaces</code> if running Raspberry Pi OS (debian):</li>
+</ul>
+<div class="codeblock" data-lang="text">
+   <div class="codeblock-header">
+     <span class="codeblock-language">/etc/network/interfaces.d/pihole</span>
+     <span class="codeblock-actions"><span class="codeblock-lang-badge">text</span> <button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plaintext" data-lang="plaintext"><span class="line"><span class="cl">auto lo
+</span></span><span class="line"><span class="cl">iface lo inet loopback
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">auto eth0
+</span></span><span class="line"><span class="cl">iface eth0 inet static
+</span></span><span class="line"><span class="cl">    address 192.168.1.XX
+</span></span><span class="line"><span class="cl">    netmask 255.255.255.0
+</span></span><span class="line"><span class="cl">    gateway 192.168.1.1</span></span></code></pre></div>
+</div>
+<p>Note: Reconfigure debian networking to apply: <code>systemctl restart networking</code>.</p>
+<ul>
+<li>Static DHCP lease from the pihole itself if it&rsquo;s running a DHCP server. This
+solution is a bit redundant and should only be applied as last resort.</li>
+</ul>
+<p><span class="post-end-mark">∎</span></p> </div><div class="post-footer-meta">
+<p style="text-align: center; margin: 2em 0 1em;">— § —</p>
+<div style="display: flex; justify-content: space-between">
+  
+  <p style="margin: 0;">
+    Reply via
+    <a
+      href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;?subject=Reply to: Introspect the local network for Pihole"
+      >email</a
+    >
+  </p>
+  
+  
+  <p style="margin: 0;"><a href="https://perrotta.dev/tags/dev/">#dev</a>
+  </p>
+  
+</div>
+</div><div class="related-posts" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem; margin-top: 1.5rem;"><h4 id="related-posts" style="margin-top: 0;">Related Posts</h4>
+  <section style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;"><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2026/07/dns-negative-cache-behind-a-local-resolver/">DNS: negative cache behind a local resolver</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">Problem statement: a newly created Route 53 record resolved through public DNS, but Chrome Brave and macOS still returned DNS_PROBE_POSSIBLE.
+It …</p><small style="color: var(--color-gray);">Jul 31, 2026</small>
+    </article><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2025/11/global-nonlocal/">global, nonlocal</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">This is wrong:
+python a = 1 def f(): a += 1 print(a) return a assert f() == 2 Error:
+Traceback (most recent call last): File …</p><small style="color: var(--color-gray);">Nov 30, 2025</small>
+    </article></section><p class="previously" style="margin-bottom: 0; margin-top: 0.5rem;"><a href="https://perrotta.dev/2022/01/git-oops-i-forgot-to-add-this-thingy/" title="Git: Oops I forgot to add this thingy">Previously</a>, <a href="https://perrotta.dev/2022/01/arch-linux-new-pkgbuild-workflow/" title="Arch Linux: New PKGBUILD Workflow">previously</a>, <a href="https://perrotta.dev/2022/01/alpine-arch-linux-.apk-new-and-.pacnew-files/" title="Alpine / Arch Linux: .apk-new and .pacnew files">previously</a>, <a href="https://perrotta.dev/2022/01/debian-enable-unattended-upgrades/" title="Debian: Enable unattended upgrades">previously</a>, <a href="https://perrotta.dev/2022/01/alpine-linux-on-raspberry-pi-diskless-mode-with-persistent-storage/" title="Alpine Linux on Raspberry Pi: Diskless Mode with persistent storage">previously</a>.
+  </p></div><div class="mini-graph">
+  <h4 id="connections"><a href="/graph/">Connections</a></h4>
+  <svg
+    viewBox="0 0 640 232"
+    role="img"
+    aria-label="Posts with direct links or shared tags"
+    preserveAspectRatio="xMidYMid meet"
+    paint-order="stroke">
+    <defs>
+      <marker
+        id="mini-graph-arrow"
+        viewBox="0 0 10 10"
+        refX="5"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto">
+        <path d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs><path class="mini-graph-tag-edge" d="M320,59 L320,137" /><path class="mini-graph-tag-edge" d="M320,159 L210,189" /><path class="mini-graph-tag-edge" d="M320,159 L430,189" /><text class="mini-graph-header mini-graph-tag-header" x="320" y="114" text-anchor="middle">Shared tags</text><a class="mini-graph-tag-node" href="/tags/dev/">
+        <title>View posts tagged dev</title>
+        <rect x="276" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="320" y="148" text-anchor="middle" dy="0.35em">#dev</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/12/prompt.md-a-per-repo-prompt-queue-for-llm-sessions/">
+        <title>PROMPT.md: a per-repo prompt queue for LLM sessions</title>
+        <circle class="mini-graph-tag-post-node" cx="210" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="210" y="215" text-anchor="middle">PROMPT.md: a per-repo…</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/11/hunk-review-diffs-in-the-terminal/">
+        <title>hunk: review diffs in the terminal</title>
+        <circle class="mini-graph-tag-post-node" cx="430" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="430" y="215" text-anchor="middle">hunk: review diffs in the…</text>
+      </a><circle class="mini-graph-current" cx="320" cy="50" r="7" />
+    <text class="mini-graph-current-label" x="320" y="70" text-anchor="middle">Introspect the local network for…</text>
+  </svg><div class="mini-graph-list"><p class="mini-graph-list-header">Shared tags</p>
+      <ul class="mini-graph-list-tags"><li>
+            <a href="https://perrotta.dev/2026/12/prompt.md-a-per-repo-prompt-queue-for-llm-sessions/">PROMPT.md: a per-repo prompt queue for LLM sessions</a>
+            <small>(<a href="/tags/dev/">dev</a>)</small>
+          </li><li>
+            <a href="https://perrotta.dev/2026/11/hunk-review-diffs-in-the-terminal/">hunk: review diffs in the terminal</a>
+            <small>(<a href="/tags/dev/">dev</a>)</small>
+          </li></ul></div>
+</div><a class="u-url" href="https://perrotta.dev/2022/01/introspect-the-local-network-for-pihole/" aria-hidden="true" style="display:none;"></a>
+<span class="p-author h-card" style="display:none;">
+  <a class="p-name u-url" href="https://perrotta.dev/" rel="author">Thiago Perrotta</a>
+</span>
+</article>
+  </main>
+  <hr>
+  <footer>
+    <span>
+      © 2013 - 2026 Thiago Perrotta ·
+a fork of <a href="https://github.com/janraasch/hugo-bearblog/">hugo ʕ•ᴥ•ʔ bear</a> · <a href="/colophon">colophon</a> · <a href="/contact">contact</a> · <a href="https://perrotta.dev/index.xml">rss</a> · <a href="https://uptime.perrotta.dev/status/indianapolis">status</a>
+    </span>
+
+    <div class="badge-wrapper">
+      <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License">
+        <img src="https://perrotta.dev/vendor/cc-by-nc-sa-4.0-88x31.webp" width="88" height="31" alt="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License" loading="lazy">
+      </a>
+      <a target="_blank" href="https://indieweb.org/" title="IndieWebCamp">
+        <img src="https://perrotta.dev/vendor/indieweb88x31-flat.webp" width="88" height="31" alt="IndieWebCamp" loading="lazy">
+      </a>
+      <a target="_blank" href="https://512kb.club" title="512kb.club badge">
+        <img src="https://perrotta.dev/vendor/green-team.webp" width="88" height="31" alt="a proud member of the green team of 512KB club" loading="lazy">
+      </a>
+      <a target="_blank" href="https://powrss.com/" title="powRSS">
+        <img src="https://perrotta.dev/vendor/powrss-88-31.webp" width="88" height="31" alt="powRSS" loading="lazy">
+      </a>
+      <a target="_blank" href="https://www.vim.org/" title="Vim text editor">
+        <img src="https://perrotta.dev/vendor/vim.webp" width="88" height="31" alt="Vim text editor" loading="lazy">
+      </a>
+      <a target="_blank" href="https://edleeman.co.uk/cookie-zero/" title="Cookie Zero">
+        <img src="https://perrotta.dev/vendor/cookiezero.webp" width="88" height="31" alt="Cookie Zero" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/nu/?doc=https://perrotta.dev/" title="Valid HTML5">
+        <img src="https://perrotta.dev/vendor/html5-validator-badge.webp" width="88" height="31" alt="Valid HTML5" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/feed/check.cgi?url=https://perrotta.dev/index.xml" title="Valid RSS feed">
+        <img src="https://perrotta.dev/vendor/valid-rss-rogers.webp" width="88" height="31" alt="Valid RSS feed" loading="lazy">
+      </a>
+    </div>
+  </footer><dialog id="search-modal" class="search-modal" aria-label="Search" closedby="any">
+  <div class="search-modal-header">
+    <input type="text" id="search-modal-input" placeholder="Search posts... (use * as wildcard)" autocomplete="off">
+    <kbd class="search-modal-kbd">ESC</kbd>
+    <form class="search-modal-close-form" method="dialog">
+      <button class="search-modal-close" type="submit" aria-label="Close search" title="Close search">×</button>
+    </form>
+  </div>
+  <label class="search-content-toggle search-modal-content-toggle">
+    <input type="checkbox" id="search-modal-content-toggle">
+    Search post content
+  </label>
+  <div id="search-modal-info" class="search-info"></div>
+  <div id="search-modal-results" class="search-modal-results"></div>
+</dialog>
+<script type="module">
+  import { SearchIndex } from '\/js\/search.min.338ef3fdd4dadfd658d4ba5ea17bb4aa974582e63b2b9f44d9f1a2db6b2cd576.js';
+
+  const modal = document.getElementById('search-modal');
+  const modalInput = document.getElementById('search-modal-input');
+  const modalResults = document.getElementById('search-modal-results');
+  const modalInfo = document.getElementById('search-modal-info');
+  const contentSearch = document.getElementById('search-modal-content-toggle');
+  const lang = 'en' || 'en';
+  const langPath = lang === 'en' ? '' : '/' + lang;
+  const search = new SearchIndex(langPath);
+
+  const debounce = (fn, delay) => {
+    let timeout;
+    return (...args) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn(...args), delay);
+    };
+  };
+
+  const escapeHtml = (text) => {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  };
+
+  const highlightMatch = (text, query) => {
+    if (!text) return '';
+    const escaped = escapeHtml(text);
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    return terms.reduce((result, term) => {
+      const pattern = term.includes('*')
+        ? term.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^\\s]*')
+        : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return result.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+    }, escaped);
+  };
+
+  const loadSearchIndex = () => {
+    if (search.posts !== null) return Promise.resolve(search.posts);
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    return search.loadPosts()
+      .then(posts => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = '';
+        return posts;
+      })
+      .catch(err => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Search index load error:', err);
+      });
+  };
+
+  const performSearch = (query) => {
+    if (!search.posts) return;
+
+    const q = query.toLowerCase().trim();
+    if (q.length === 0) {
+      modalResults.innerHTML = '';
+      modalInfo.textContent = '';
+      return;
+    }
+
+    const results = search.search(q, search.posts, contentSearch.checked);
+    if (results.length === 0) {
+      modalInfo.textContent = 'No results found';
+      modalResults.innerHTML = '';
+      return;
+    }
+
+    modalInfo.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`;
+    modalResults.innerHTML = results.slice(0, 20).map(({ post }, i) => {
+      const tags = (post.tags ?? [])
+        .map(t => `<span class="search-tag">#${escapeHtml(t)}</span>`)
+        .join(' ');
+
+      return `
+        <a href="${escapeHtml(post.url)}" class="search-modal-result${i === 0 ? ' active' : ''}" data-index="${i}">
+          <span class="search-modal-result-title">${highlightMatch(post.title, query)}</span>
+          <span class="search-modal-result-meta">
+            <span class="search-result-date">${escapeHtml(post.date)}</span>
+            ${tags ? ` · ${tags}` : ''}
+          </span>
+        </a>
+      `;
+    }).join('');
+  };
+
+  let activeIndex = 0;
+
+  const updateActive = (newIndex) => {
+    const items = modalResults.querySelectorAll('.search-modal-result');
+    if (items.length === 0) return;
+    activeIndex = Math.max(0, Math.min(newIndex, items.length - 1));
+    items.forEach((item, i) => item.classList.toggle('active', i === activeIndex));
+    items[activeIndex].scrollIntoView({ block: 'nearest' });
+  };
+
+  const openModal = () => {
+    if (modal.open) return;
+    modal.showModal();
+    modalInput.focus();
+    loadSearchIndex().then(() => {
+      if (modalInput.value) performSearch(modalInput.value);
+    });
+  };
+
+  modal.addEventListener('close', () => {
+    modalInput.value = '';
+    modalResults.innerHTML = '';
+    modalInfo.textContent = '';
+    activeIndex = 0;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    }
+  });
+
+  modalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActive(activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      const items = modalResults.querySelectorAll('.search-modal-result');
+      if (items[activeIndex]) items[activeIndex].click();
+    }
+  });
+
+  const searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) searchToggle.addEventListener('click', openModal);
+
+  modalInput.addEventListener('input', debounce((e) => {
+    activeIndex = 0;
+    performSearch(e.target.value);
+  }, 150));
+  contentSearch.addEventListener('change', () => {
+    activeIndex = 0;
+    if (!contentSearch.checked) {
+      performSearch(modalInput.value);
+      return;
+    }
+
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    search.loadContent()
+      .then(() => {
+        modalInfo.classList.remove('loading');
+        performSearch(modalInput.value);
+      })
+      .catch(err => {
+        contentSearch.checked = false;
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Content search index load error:', err);
+      });
+  });
+</script>
+
+  <script src="/js/main.min.d1e6b4e53eeda413a2eb7b2ec1ef740096d0229c3fc3d75be675915a3cc7f86e.js" defer></script>
+</body>
+
+</html>

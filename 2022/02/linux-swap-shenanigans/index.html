@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en-us" id="root-html">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)">
+  <title class="title">Linux swap shenanigans | ¬ just serendipity 🍀</title><meta name="title" content="Linux swap shenanigans">
+<meta name="description" content="In this post we will cover a few linux swap recipes.
+Empty swap space # Completely empty (flush) swap space:
+shell % swapoff --all &amp;&amp; swapon --all …">
+<meta name="keywords" content="dev,"><meta property="og:url" content="https://perrotta.dev/2022/02/linux-swap-shenanigans/">
+	<meta property="og:site_name" content="¬ just serendipity 🍀">
+	<meta property="og:title" content="Linux swap shenanigans">
+	<meta property="og:description" content="In this post we will cover a few linux swap recipes.
+Empty swap space # Completely empty (flush) swap space:
+shell % swapoff --all &amp;&amp; swapon --all Decrease swappiness # Emptying is too extreme. Why did you get so much swap in the first place? A small tweak is to decrease the sensibility of the system to swap:">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2022-02-01T17:03:13-05:00">
+		<meta property="article:modified_time" content="2026-02-07T13:01:40+01:00">
+		<meta property="article:tag" content="Dev">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Linux swap shenanigans">
+	<meta name="twitter:description" content="In this post we will cover a few linux swap recipes.
+Empty swap space # Completely empty (flush) swap space:
+shell % swapoff --all &amp;&amp; swapon --all Decrease swappiness # Emptying is too extreme. Why did you get so much swap in the first place? A small tweak is to decrease the sensibility of the system to swap:">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Linux swap shenanigans",
+      "description": "In this post we will cover a few linux swap recipes.\nEmpty swap space # Completely empty (flush) swap space:\nshell % swapoff --all \u0026amp;\u0026amp; swapon --all …",
+      "url": "https://perrotta.dev/2022/02/linux-swap-shenanigans/",
+      "datePublished": "2022-02-01T17:03:13-05:00",
+      "dateModified": "2026-02-07T13:01:40+01:00",
+      "author": {"@type":"Person","name":"Thiago Perrotta","url":"https://perrotta.dev/"},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://perrotta.dev/2022/02/linux-swap-shenanigans/"
+      },"keywords": ["dev"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [{"@type":"ListItem","item":"https://perrotta.dev","name":"Home","position":1},{"@type":"ListItem","item":"https://perrotta.dev/posts/","name":"Posts","position":2},{"@type":"ListItem","name":"Linux swap shenanigans","position":3}]
+    }
+  ]
+}
+</script><meta name="referrer" content="no-referrer-when-downgrade">
+  <link rel="icon" href="https://perrotta.dev/favicon.ico"><link rel="canonical" href="https://perrotta.dev/2022/02/linux-swap-shenanigans/"><link rel="alternate" type="text/markdown" href="https://perrotta.dev/2022/02/linux-swap-shenanigans/index.md" title="Linux swap shenanigans"><link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="CC BY-NC-SA 4.0">
+  <link rel="author" href="https://perrotta.dev/" title="Thiago Perrotta"><link rel="stylesheet" href="/css/site.min.0f0ea1a10d0fe393b36da7477583034ec06f2e7e86c713218bff6f6911a77cbc.css">
+
+  <link rel="apple-touch-icon" href="https://perrotta.dev/apple-touch-icon.webp">
+</head>
+
+<body>
+  <div class="h-card" style="display:none;">
+    <a class="p-name u-url" href="https://perrotta.dev/">Thiago Perrotta</a>
+    <span class="p-nickname">thiagowfx</span><a class="u-email" href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;">&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;</a>
+    <img class="u-photo" src="https://perrotta.dev/thiagowfx.webp" alt="Thiago Perrotta">
+  </div>
+  <header>
+    <div class="header-top">
+      <a href="/" class="title" aria-label="not just serendipity">
+        <img src='https://perrotta.dev/thiagowfx.webp' alt="thiagowfx's avatar" width="32" height="32" fetchpriority="high">
+        <h1 class="title">¬ just serendipity 🍀<span class="visually-hidden"> (not just serendipity)</span></h1>
+      </a>
+      <div class="header-buttons">
+
+         <button id="search-toggle" aria-label="Search" title="Search (Ctrl/Cmd+K)">
+           <span id="search-toggle-icon">🔍</span>
+         </button>
+         <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+           <span id="theme-toggle-icon">☀️</span>
+         </button>
+       </div>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="/tags/bestof/">
+        <span class="nav-text">★</span>
+      </a>
+      <a href="/tags/bloggify/">
+        <span class="nav-text">🤖</span>
+      </a>
+      <a href="/posts/">
+        <span class="nav-text">Blog</span>
+      </a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-trigger" popovertarget="nav-dropdown-menu">
+          <span class="nav-text">More</span>
+          <span class="nav-dropdown-arrow">▼</span>
+        </button>
+        <div id="nav-dropdown-menu" class="nav-dropdown-menu" popover>
+          <a href="/search/" class="nav-dropdown-item">🔍 Search</a>
+          <a href="/blogroll/" class="nav-dropdown-item">📰 Blogroll</a>
+          <a href="/tags/" class="nav-dropdown-item">🏷️ Tags</a>
+          <a href="/categories/" class="nav-dropdown-item">📂 Categories</a>
+          <a href="/calendar/" class="nav-dropdown-item">📅 Calendar</a>
+          <a href="/graph/" class="nav-dropdown-item">🕸️ Graph</a>
+          <a href="/random/" class="nav-dropdown-item">🎲 Random</a>
+          <a href="/books/" class="nav-dropdown-item">📚 Books</a>
+          <a href="/tv-shows/" class="nav-dropdown-item">📺 TV Shows</a>
+          <a href="/projects/" class="nav-dropdown-item">🛠️ Projects</a>
+          <a href="/pomodoro/" class="nav-dropdown-item">🍅 Pomodoro</a>
+          <a href="/radio/" class="nav-dropdown-item">📻 Radio</a>
+          <a href="/cursed-knowledge/" class="nav-dropdown-item">👻 Cursed Knowledge</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+<script>
+  document.addEventListener('keydown', function(event) {
+    if (event.target.closest('input:not([type="hidden"]), textarea, [contenteditable="true"]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'j' || event.key === 'ArrowLeft') {
+      const prev = document.querySelector('[data-nav="prev"]');
+      if (prev && prev.href) window.location.href = prev.href;
+    } else if (event.key === 'k' || event.key === 'ArrowRight') {
+      const next = document.querySelector('[data-nav="next"]');
+      if (next && next.href) window.location.href = next.href;
+    }
+  });
+</script>
+<a href="https://perrotta.dev/2022/01/systemd-share-environment-variables-with-xorg/" data-nav="prev" hidden></a>
+<a href="https://perrotta.dev/2022/02/google-and-duckduckgo/" data-nav="next" hidden></a>
+<article class="h-entry">
+<div class="article-header">
+  <h2>
+    <span class="p-name">Linux swap shenanigans</span>
+  </h2>
+  <div class="article-header-actions">
+      <button class="copy-markdown-btn" type="button" data-copy-markdown="/2022/02/linux-swap-shenanigans/index.md" data-copy-source="https://perrotta.dev/2022/02/linux-swap-shenanigans/" aria-label="Copy as Markdown" title="Copy as Markdown (Ctrl/Cmd/Alt-click to view source)">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <a class="view-markdown-link" href="/2022/02/linux-swap-shenanigans/index.md" aria-label="View as Markdown" title="View as Markdown">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></svg>
+      </a>
+    <button id="fullscreen-btn" class="fullscreen-btn" aria-label="Toggle fullscreen mode" title="Toggle fullscreen mode (f)">
+      <span id="fullscreen-icon">⛶</span>
+    </button>
+  </div>
+</div>
+<p>
+  
+  <span class="pubdate-single">
+    <time class="dt-published" datetime='2022-02-01T17:03:13-05:00'>
+      01 Feb, 2022
+    </time>
+     • 550 words   • 3 min 
+    
+    • updated <time datetime='2026-02-07'>07 Feb, 2026</time>
+    
+  </span>
+  
+</p>
+    <div class="old-entry-warning" role="note">
+      ⚠️ This post is over one year old. It may no longer be up to date or relevant. Opinions may have changed.
+    </div><div class="e-content"> <p>In this post we will cover a few linux swap recipes.</p>
+<h2 id="empty-swap-space">
+  Empty swap space
+  <a class="heading-anchor" href="#empty-swap-space" aria-label="Link to this section">#</a>
+</h2>
+<p>Completely empty (<em>flush</em>) swap space:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% swapoff --all <span class="o">&amp;&amp;</span> swapon --all</span></span></code></pre></div>
+</div>
+<h2 id="decrease-swappiness">
+  Decrease swappiness
+  <a class="heading-anchor" href="#decrease-swappiness" aria-label="Link to this section">#</a>
+</h2>
+<p>Emptying is too extreme. Why did you get so much swap in the first place?
+A small tweak is to decrease the sensibility of the system to swap:</p>
+<div class="codeblock" data-lang="conf">
+   <div class="codeblock-header">
+     <span class="codeblock-language">/etc/sysctl.d/90-custom.conf</span>
+     <span class="codeblock-actions"><span class="codeblock-lang-badge">conf</span> <button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-ini" data-lang="ini"><span class="line"><span class="cl"><span class="na">vm.swappiness</span><span class="o">=</span><span class="s">20</span>
+</span></span><span class="line"><span class="cl"><span class="na">vm.vfs_cache_pressure</span><span class="o">=</span><span class="s">50</span></span></span></code></pre></div>
+</div>
+<p>The default swappiness of the Linux kernel these days is 60%, which IMHO is
+quite aggressive for desktop usage. By decreasing it to 20%, our system will
+only start to swap once we use more than 80% of total RAM. In other words, only
+when there is 20% or less of free / available RAM.</p>
+<p><a href="https://www.kernel.org/doc/Documentation/sysctl/vm.txt"><code>vfs_cache_pressure</code></a>:</p>
+<blockquote>
+<p>This percentage value controls the tendency of the kernel to reclaim the
+memory which is used for caching of directory and inode objects.</p>
+</blockquote>
+<blockquote>
+<p>At the default value of vfs_cache_pressure=100 the kernel will attempt to
+reclaim dentries and inodes at a &ldquo;fair&rdquo; rate with respect to pagecache and
+swapcache reclaim.  Decreasing vfs_cache_pressure causes the kernel to prefer
+to retain dentry and inode caches. When vfs_cache_pressure=0, the kernel will
+never reclaim dentries and inodes due to memory pressure and this can easily
+lead to out-of-memory conditions. Increasing vfs_cache_pressure beyond 100
+causes the kernel to prefer to reclaim dentries and inodes.</p>
+</blockquote>
+<p>However, <code>/etc/sysctl.d</code> settings will only be applied after a reboot. To apply
+them immediately, use the <code>sysctl(8)</code> command:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% sudo sysctl -p /etc/sysctl.d/90-custom.conf
+</span></span><span class="line"><span class="cl">vm.swappiness <span class="o">=</span> <span class="m">20</span>
+</span></span><span class="line"><span class="cl">vm.vfs_cache_pressure <span class="o">=</span> <span class="m">50</span></span></span></code></pre></div>
+</div>
+<h2 id="use-a-swapfile">
+  Use a swapfile
+  <a class="heading-anchor" href="#use-a-swapfile" aria-label="Link to this section">#</a>
+</h2>
+<p>If you find yourself with a fully partitioned disk without any dedicated swap
+partition, there&rsquo;s a trick to adding swap anyway: Use a swap file! <a href="https://en.wikipedia.org/wiki/Everything_is_a_file">Everything is
+a file</a> anyway!</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># https://wiki.archlinux.org/title/Swap#Swap_file</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Create the swap file: 8GiB in this case, to match our total RAM</span>
+</span></span><span class="line"><span class="cl">% dd <span class="k">if</span><span class="o">=</span>/dev/zero <span class="nv">of</span><span class="o">=</span>/swapfile <span class="nv">bs</span><span class="o">=</span>1M <span class="nv">count</span><span class="o">=</span><span class="m">8000</span> <span class="nv">status</span><span class="o">=</span>progress
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Set restricting permissions</span>
+</span></span><span class="line"><span class="cl">% chmod <span class="m">600</span> /swapfile
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Format the ~~partition~~ file</span>
+</span></span><span class="line"><span class="cl">% mkswap /swapfile
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Activate the swap file</span>
+</span></span><span class="line"><span class="cl">% swapon /swapfile</span></span></code></pre></div>
+</div>
+<p>You can check it&rsquo;s working correctly by inspecting <code>/proc/swaps</code>:</p>
+<div class="codeblock" data-lang="text">
+   <div class="codeblock-header">
+     <span class="codeblock-language">/proc/swaps</span>
+     <span class="codeblock-actions"><span class="codeblock-lang-badge">text</span> <button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plaintext" data-lang="plaintext"><span class="line"><span class="cl">Filename				Type		Size		Used		Priority
+</span></span><span class="line"><span class="cl">/swapfile                               file		8388604		0		-2</span></span></code></pre></div>
+</div>
+<p>Then finally add it to your <code>/etc/fstab</code> so that it is automatically mounted in subsequent boots:</p>
+<div class="codeblock" data-lang="text">
+   <div class="codeblock-header">
+     <span class="codeblock-language">/etc/fstab</span>
+     <span class="codeblock-actions"><span class="codeblock-lang-badge">text</span> <button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plaintext" data-lang="plaintext"><span class="line"><span class="cl"># swap file
+</span></span><span class="line"><span class="cl">/swapfile none swap defaults 0 0</span></span></code></pre></div>
+</div>
+<h2 id="add-zram-swap">
+  Add ZRAM swap
+  <a class="heading-anchor" href="#add-zram-swap" aria-label="Link to this section">#</a>
+</h2>
+<p>Explaining <code>zram</code> is out of scope if this post, but check out the
+<a href="https://wiki.archlinux.org/title/Improving_performance#zram_or_zswap">ArchWiki</a>
+or <a href="https://en.wikipedia.org/wiki/Zram">Wikipedia</a>.</p>
+<p>The recipe I use in Arch Linux is the <a href="https://aur.archlinux.org/packages/zramswap/"><code>zramswap</code></a> package:</p>
+<ol>
+<li>Install the package.</li>
+<li>Set desired zram swap percentage, I picked 20%:</li>
+</ol>
+<div class="codeblock" data-lang="conf">
+   <div class="codeblock-header">
+     <span class="codeblock-language">/etc/zramswap.conf</span>
+     <span class="codeblock-actions"><span class="codeblock-lang-badge">conf</span> <button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-ini" data-lang="ini"><span class="line"><span class="cl"><span class="na">ZRAM_SIZE_PERCENT</span><span class="o">=</span><span class="s">20</span></span></span></code></pre></div>
+</div>
+<ol start="3">
+<li>Enable/Start the service:</li>
+</ol>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% systemctl <span class="nb">enable</span> --now zramswap
+</span></span><span class="line"><span class="cl">% systemctl status zramswap
+</span></span><span class="line"><span class="cl">● zramswap.service - Zram-based swap <span class="o">(</span>compressed RAM block devices<span class="o">)</span>
+</span></span><span class="line"><span class="cl">     Loaded: loaded <span class="o">(</span>/usr/lib/systemd/system/zramswap.service<span class="p">;</span> enabled<span class="p">;</span> vendor preset: disabled<span class="o">)</span>
+</span></span><span class="line"><span class="cl">     Active: active <span class="o">(</span>exited<span class="o">)</span> since Tue 2022-02-01 16:13:37 EST<span class="p">;</span> 7h ago
+</span></span><span class="line"><span class="cl">   Main PID: <span class="m">582</span> <span class="o">(</span><span class="nv">code</span><span class="o">=</span>exited, <span class="nv">status</span><span class="o">=</span>0/SUCCESS<span class="o">)</span>
+</span></span><span class="line"><span class="cl">        CPU: 27ms
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">Feb <span class="m">01</span> 16:13:37 localhost.localdomain systemd<span class="o">[</span>1<span class="o">]</span>: Starting Zram-based swap <span class="o">(</span>compressed RAM block devices<span class="o">)</span>...
+</span></span><span class="line"><span class="cl">Feb <span class="m">01</span> 16:13:37 localhost.localdomain zramctrl<span class="o">[</span>627<span class="o">]</span>: Setting up swapspace version 1, <span class="nv">size</span> <span class="o">=</span> 1.5 GiB <span class="o">(</span><span class="m">1654009856</span> bytes<span class="o">)</span>
+</span></span><span class="line"><span class="cl">Feb <span class="m">01</span> 16:13:37 localhost.localdomain zramctrl<span class="o">[</span>627<span class="o">]</span>: <span class="nv">LABEL</span><span class="o">=</span>zram0, <span class="nv">UUID</span><span class="o">=</span>a39e0131-f102-4503-a1e7-a3e0ca330126
+</span></span><span class="line"><span class="cl">Feb <span class="m">01</span> 16:13:37 localhost.localdomain systemd<span class="o">[</span>1<span class="o">]</span>: Finished Zram-based swap <span class="o">(</span>compressed RAM block devices<span class="o">)</span>.</span></span></code></pre></div>
+</div>
+<p>You can inspect <code>/proc/swaps</code> again to check it&rsquo;s working properly<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>:</p>
+<div class="codeblock" data-lang="text">
+   <div class="codeblock-header">
+     <span class="codeblock-language">/proc/swaps</span>
+     <span class="codeblock-actions"><span class="codeblock-lang-badge">text</span> <button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plaintext" data-lang="plaintext"><span class="line"><span class="cl">Filename				Type		Size		Used		Priority
+</span></span><span class="line"><span class="cl">/swapfile                               file		8388604		0		-2
+</span></span><span class="line"><span class="cl">/dev/zram0                              partition	1615244		0		100</span></span></code></pre></div>
+</div>
+<div class="footnotes" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn:1">
+<p>zswap should have more priority than the swap file.&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+</ol>
+</div>
+<p><span class="post-end-mark">∎</span></p> </div><div class="post-footer-meta">
+<p style="text-align: center; margin: 2em 0 1em;">— § —</p>
+<div style="display: flex; justify-content: space-between">
+  
+  <p style="margin: 0;">
+    Reply via
+    <a
+      href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;?subject=Reply to: Linux swap shenanigans"
+      >email</a
+    >
+  </p>
+  
+  
+  <p style="margin: 0;"><a href="https://perrotta.dev/tags/dev/">#dev</a>
+  </p>
+  
+</div>
+</div><div class="related-posts" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem; margin-top: 1.5rem;"><h4 id="related-posts" style="margin-top: 0;">Related Posts</h4>
+  <section style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;"><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2026/02/alpine-linux-update-timezone/">Alpine Linux: update timezone</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">Once upon a time, my alpine linux VPS was located in Toronto (Canada). For a while now it&rsquo;s been in Frankfurt (Germany).
+Linode makes changing …</p><small style="color: var(--color-gray);">Feb 20, 2026</small>
+    </article><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2026/02/alpine-linux-clear-tmp-upon-reboot/">Alpine Linux: clear /tmp upon reboot</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">Clear /tmp at reboot on Alpine Linux via Chimo:
+By default, Alpine Linux doesn&rsquo;t (completely) clear the /tmp directory on reboot (unless you …</p><small style="color: var(--color-gray);">Feb 05, 2026</small>
+    </article></section><p class="previously" style="margin-bottom: 0; margin-top: 0.5rem;"><a href="https://perrotta.dev/2022/01/systemd-share-environment-variables-with-xorg/" title="systemd: share environment variables with xorg">Previously</a>, <a href="https://perrotta.dev/2022/01/watch-files-and-react-to-changes-during-development/" title="Watch files and react to changes during development">previously</a>, <a href="https://perrotta.dev/2022/01/linux-remount-device-with-different-options/" title="Linux: Remount device with different options">previously</a>, <a href="https://perrotta.dev/2022/01/advent-of-code/" title="Advent of Code">previously</a>, <a href="https://perrotta.dev/2022/01/chromeos-hterm-customize-fonts/" title="ChromeOS hterm: customize fonts">previously</a>.
+  </p></div><div class="mini-graph">
+  <h4 id="connections"><a href="/graph/">Connections</a></h4>
+  <svg
+    viewBox="0 0 640 232"
+    role="img"
+    aria-label="Posts with direct links or shared tags"
+    preserveAspectRatio="xMidYMid meet"
+    paint-order="stroke">
+    <defs>
+      <marker
+        id="mini-graph-arrow"
+        viewBox="0 0 10 10"
+        refX="5"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto">
+        <path d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs><path class="mini-graph-tag-edge" d="M320,59 L320,137" /><path class="mini-graph-tag-edge" d="M320,159 L210,189" /><path class="mini-graph-tag-edge" d="M320,159 L430,189" /><text class="mini-graph-header mini-graph-tag-header" x="320" y="114" text-anchor="middle">Shared tags</text><a class="mini-graph-tag-node" href="/tags/dev/">
+        <title>View posts tagged dev</title>
+        <rect x="276" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="320" y="148" text-anchor="middle" dy="0.35em">#dev</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/12/prompt.md-a-per-repo-prompt-queue-for-llm-sessions/">
+        <title>PROMPT.md: a per-repo prompt queue for LLM sessions</title>
+        <circle class="mini-graph-tag-post-node" cx="210" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="210" y="215" text-anchor="middle">PROMPT.md: a per-repo…</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/11/hunk-review-diffs-in-the-terminal/">
+        <title>hunk: review diffs in the terminal</title>
+        <circle class="mini-graph-tag-post-node" cx="430" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="430" y="215" text-anchor="middle">hunk: review diffs in the…</text>
+      </a><circle class="mini-graph-current" cx="320" cy="50" r="7" />
+    <text class="mini-graph-current-label" x="320" y="70" text-anchor="middle">Linux swap shenanigans</text>
+  </svg><div class="mini-graph-list"><p class="mini-graph-list-header">Shared tags</p>
+      <ul class="mini-graph-list-tags"><li>
+            <a href="https://perrotta.dev/2026/12/prompt.md-a-per-repo-prompt-queue-for-llm-sessions/">PROMPT.md: a per-repo prompt queue for LLM sessions</a>
+            <small>(<a href="/tags/dev/">dev</a>)</small>
+          </li><li>
+            <a href="https://perrotta.dev/2026/11/hunk-review-diffs-in-the-terminal/">hunk: review diffs in the terminal</a>
+            <small>(<a href="/tags/dev/">dev</a>)</small>
+          </li></ul></div>
+</div><a class="u-url" href="https://perrotta.dev/2022/02/linux-swap-shenanigans/" aria-hidden="true" style="display:none;"></a>
+<span class="p-author h-card" style="display:none;">
+  <a class="p-name u-url" href="https://perrotta.dev/" rel="author">Thiago Perrotta</a>
+</span>
+</article>
+  </main>
+  <hr>
+  <footer>
+    <span>
+      © 2013 - 2026 Thiago Perrotta ·
+a fork of <a href="https://github.com/janraasch/hugo-bearblog/">hugo ʕ•ᴥ•ʔ bear</a> · <a href="/colophon">colophon</a> · <a href="/contact">contact</a> · <a href="https://perrotta.dev/index.xml">rss</a> · <a href="https://uptime.perrotta.dev/status/indianapolis">status</a>
+    </span>
+
+    <div class="badge-wrapper">
+      <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License">
+        <img src="https://perrotta.dev/vendor/cc-by-nc-sa-4.0-88x31.webp" width="88" height="31" alt="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License" loading="lazy">
+      </a>
+      <a target="_blank" href="https://indieweb.org/" title="IndieWebCamp">
+        <img src="https://perrotta.dev/vendor/indieweb88x31-flat.webp" width="88" height="31" alt="IndieWebCamp" loading="lazy">
+      </a>
+      <a target="_blank" href="https://512kb.club" title="512kb.club badge">
+        <img src="https://perrotta.dev/vendor/green-team.webp" width="88" height="31" alt="a proud member of the green team of 512KB club" loading="lazy">
+      </a>
+      <a target="_blank" href="https://powrss.com/" title="powRSS">
+        <img src="https://perrotta.dev/vendor/powrss-88-31.webp" width="88" height="31" alt="powRSS" loading="lazy">
+      </a>
+      <a target="_blank" href="https://www.vim.org/" title="Vim text editor">
+        <img src="https://perrotta.dev/vendor/vim.webp" width="88" height="31" alt="Vim text editor" loading="lazy">
+      </a>
+      <a target="_blank" href="https://edleeman.co.uk/cookie-zero/" title="Cookie Zero">
+        <img src="https://perrotta.dev/vendor/cookiezero.webp" width="88" height="31" alt="Cookie Zero" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/nu/?doc=https://perrotta.dev/" title="Valid HTML5">
+        <img src="https://perrotta.dev/vendor/html5-validator-badge.webp" width="88" height="31" alt="Valid HTML5" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/feed/check.cgi?url=https://perrotta.dev/index.xml" title="Valid RSS feed">
+        <img src="https://perrotta.dev/vendor/valid-rss-rogers.webp" width="88" height="31" alt="Valid RSS feed" loading="lazy">
+      </a>
+    </div>
+  </footer><dialog id="search-modal" class="search-modal" aria-label="Search" closedby="any">
+  <div class="search-modal-header">
+    <input type="text" id="search-modal-input" placeholder="Search posts... (use * as wildcard)" autocomplete="off">
+    <kbd class="search-modal-kbd">ESC</kbd>
+    <form class="search-modal-close-form" method="dialog">
+      <button class="search-modal-close" type="submit" aria-label="Close search" title="Close search">×</button>
+    </form>
+  </div>
+  <label class="search-content-toggle search-modal-content-toggle">
+    <input type="checkbox" id="search-modal-content-toggle">
+    Search post content
+  </label>
+  <div id="search-modal-info" class="search-info"></div>
+  <div id="search-modal-results" class="search-modal-results"></div>
+</dialog>
+<script type="module">
+  import { SearchIndex } from '\/js\/search.min.338ef3fdd4dadfd658d4ba5ea17bb4aa974582e63b2b9f44d9f1a2db6b2cd576.js';
+
+  const modal = document.getElementById('search-modal');
+  const modalInput = document.getElementById('search-modal-input');
+  const modalResults = document.getElementById('search-modal-results');
+  const modalInfo = document.getElementById('search-modal-info');
+  const contentSearch = document.getElementById('search-modal-content-toggle');
+  const lang = 'en' || 'en';
+  const langPath = lang === 'en' ? '' : '/' + lang;
+  const search = new SearchIndex(langPath);
+
+  const debounce = (fn, delay) => {
+    let timeout;
+    return (...args) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn(...args), delay);
+    };
+  };
+
+  const escapeHtml = (text) => {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  };
+
+  const highlightMatch = (text, query) => {
+    if (!text) return '';
+    const escaped = escapeHtml(text);
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    return terms.reduce((result, term) => {
+      const pattern = term.includes('*')
+        ? term.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^\\s]*')
+        : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return result.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+    }, escaped);
+  };
+
+  const loadSearchIndex = () => {
+    if (search.posts !== null) return Promise.resolve(search.posts);
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    return search.loadPosts()
+      .then(posts => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = '';
+        return posts;
+      })
+      .catch(err => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Search index load error:', err);
+      });
+  };
+
+  const performSearch = (query) => {
+    if (!search.posts) return;
+
+    const q = query.toLowerCase().trim();
+    if (q.length === 0) {
+      modalResults.innerHTML = '';
+      modalInfo.textContent = '';
+      return;
+    }
+
+    const results = search.search(q, search.posts, contentSearch.checked);
+    if (results.length === 0) {
+      modalInfo.textContent = 'No results found';
+      modalResults.innerHTML = '';
+      return;
+    }
+
+    modalInfo.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`;
+    modalResults.innerHTML = results.slice(0, 20).map(({ post }, i) => {
+      const tags = (post.tags ?? [])
+        .map(t => `<span class="search-tag">#${escapeHtml(t)}</span>`)
+        .join(' ');
+
+      return `
+        <a href="${escapeHtml(post.url)}" class="search-modal-result${i === 0 ? ' active' : ''}" data-index="${i}">
+          <span class="search-modal-result-title">${highlightMatch(post.title, query)}</span>
+          <span class="search-modal-result-meta">
+            <span class="search-result-date">${escapeHtml(post.date)}</span>
+            ${tags ? ` · ${tags}` : ''}
+          </span>
+        </a>
+      `;
+    }).join('');
+  };
+
+  let activeIndex = 0;
+
+  const updateActive = (newIndex) => {
+    const items = modalResults.querySelectorAll('.search-modal-result');
+    if (items.length === 0) return;
+    activeIndex = Math.max(0, Math.min(newIndex, items.length - 1));
+    items.forEach((item, i) => item.classList.toggle('active', i === activeIndex));
+    items[activeIndex].scrollIntoView({ block: 'nearest' });
+  };
+
+  const openModal = () => {
+    if (modal.open) return;
+    modal.showModal();
+    modalInput.focus();
+    loadSearchIndex().then(() => {
+      if (modalInput.value) performSearch(modalInput.value);
+    });
+  };
+
+  modal.addEventListener('close', () => {
+    modalInput.value = '';
+    modalResults.innerHTML = '';
+    modalInfo.textContent = '';
+    activeIndex = 0;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    }
+  });
+
+  modalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActive(activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      const items = modalResults.querySelectorAll('.search-modal-result');
+      if (items[activeIndex]) items[activeIndex].click();
+    }
+  });
+
+  const searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) searchToggle.addEventListener('click', openModal);
+
+  modalInput.addEventListener('input', debounce((e) => {
+    activeIndex = 0;
+    performSearch(e.target.value);
+  }, 150));
+  contentSearch.addEventListener('change', () => {
+    activeIndex = 0;
+    if (!contentSearch.checked) {
+      performSearch(modalInput.value);
+      return;
+    }
+
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    search.loadContent()
+      .then(() => {
+        modalInfo.classList.remove('loading');
+        performSearch(modalInput.value);
+      })
+      .catch(err => {
+        contentSearch.checked = false;
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Content search index load error:', err);
+      });
+  });
+</script>
+
+  <script src="/js/main.min.d1e6b4e53eeda413a2eb7b2ec1ef740096d0229c3fc3d75be675915a3cc7f86e.js" defer></script>
+</body>
+
+</html>
