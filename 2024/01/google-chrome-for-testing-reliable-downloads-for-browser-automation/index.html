@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en-us" id="root-html">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)">
+  <title class="title">(Google) Chrome for Testing: reliable downloads for browser automation | ¬ just serendipity 🍀</title><meta name="title" content="(Google) Chrome for Testing: reliable downloads for browser automation">
+<meta name="description" content="Let&rsquo;s discuss the raison d&rsquo;etre of Google Chrome for Testing, a project I was the Tech Lead of during my tenure on the Chrome Tooling / Browser …">
+<meta name="keywords" content="bestof,dev,"><meta property="og:url" content="https://perrotta.dev/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/">
+	<meta property="og:site_name" content="¬ just serendipity 🍀">
+	<meta property="og:title" content="(Google) Chrome for Testing: reliable downloads for browser automation">
+	<meta property="og:description" content="Let’s discuss the raison d’etre of Google Chrome for Testing, a project I was the Tech Lead of during my tenure on the Chrome Tooling / Browser Automation team at Google.
+Once upon a time, a few (debugging) mistakes ago, web developers would run (web) integration tests with WebDriver Classic using Google Chrome (or Chromium)1. This was a chaotic era.
+“Why?”, you may rightfully ask.
+The web browser and/or its components / extensions / etc could auto-update in-between successive test runs, yielding different test results, i.e. tests were not guaranteed to be hermetic / deterministic due to their (potentially) changing environment, yielding test flakiness Chrome adds an info bar whenever it is controlled in an automated fashion, which changes the CSS viewport, resulting in changes compared to a production environment. For example: an automated test that takes a screenshot would have a slightly smaller height whenever an infobar is present. There are no versioned Chrome builds for download. There’s no browser pinning. As a developer you always download the latest version. This makes it hard to reason about invariants, especially when new browser versions introduce breaking changes, even seemingly small ones. — Corollary: The lack of versioned Chrome builds makes it hard to obtain a corresponding (matching) Chromedriver version for Chrome. The mismatch (delta) could provoke testing inconsistencies whenever browser APIs diverge2. In order to address these (and other) issues, Chrome for Testing (hereafter “CfT”) was born. To clarify, today where are three flavours of Chrom*:">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2024-01-25T18:27:04-03:00">
+		<meta property="article:modified_time" content="2026-02-16T21:04:03+01:00">
+		<meta property="article:tag" content="Bestof">
+		<meta property="article:tag" content="Dev">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="(Google) Chrome for Testing: reliable downloads for browser automation">
+	<meta name="twitter:description" content="Let’s discuss the raison d’etre of Google Chrome for Testing, a project I was the Tech Lead of during my tenure on the Chrome Tooling / Browser Automation team at Google.
+Once upon a time, a few (debugging) mistakes ago, web developers would run (web) integration tests with WebDriver Classic using Google Chrome (or Chromium)1. This was a chaotic era.
+“Why?”, you may rightfully ask.
+The web browser and/or its components / extensions / etc could auto-update in-between successive test runs, yielding different test results, i.e. tests were not guaranteed to be hermetic / deterministic due to their (potentially) changing environment, yielding test flakiness Chrome adds an info bar whenever it is controlled in an automated fashion, which changes the CSS viewport, resulting in changes compared to a production environment. For example: an automated test that takes a screenshot would have a slightly smaller height whenever an infobar is present. There are no versioned Chrome builds for download. There’s no browser pinning. As a developer you always download the latest version. This makes it hard to reason about invariants, especially when new browser versions introduce breaking changes, even seemingly small ones. — Corollary: The lack of versioned Chrome builds makes it hard to obtain a corresponding (matching) Chromedriver version for Chrome. The mismatch (delta) could provoke testing inconsistencies whenever browser APIs diverge2. In order to address these (and other) issues, Chrome for Testing (hereafter “CfT”) was born. To clarify, today where are three flavours of Chrom*:">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "(Google) Chrome for Testing: reliable downloads for browser automation",
+      "description": "Let\u0026rsquo;s discuss the raison d\u0026rsquo;etre of Google Chrome for Testing, a project I was the Tech Lead of during my tenure on the Chrome Tooling / Browser …",
+      "url": "https://perrotta.dev/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/",
+      "datePublished": "2024-01-25T18:27:04-03:00",
+      "dateModified": "2026-02-16T21:04:03+01:00",
+      "author": {"@type":"Person","name":"Thiago Perrotta","url":"https://perrotta.dev/"},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://perrotta.dev/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/"
+      },"keywords": ["bestof","dev"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [{"@type":"ListItem","item":"https://perrotta.dev","name":"Home","position":1},{"@type":"ListItem","item":"https://perrotta.dev/posts/","name":"Posts","position":2},{"@type":"ListItem","name":"(Google) Chrome for Testing: reliable downloads for browser automation","position":3}]
+    }
+  ]
+}
+</script><meta name="referrer" content="no-referrer-when-downgrade">
+  <link rel="icon" href="https://perrotta.dev/favicon.ico"><link rel="canonical" href="https://perrotta.dev/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/"><link rel="alternate" type="text/markdown" href="https://perrotta.dev/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/index.md" title="(Google) Chrome for Testing: reliable downloads for browser automation"><link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="CC BY-NC-SA 4.0">
+  <link rel="author" href="https://perrotta.dev/" title="Thiago Perrotta"><link rel="stylesheet" href="/css/site.min.0f0ea1a10d0fe393b36da7477583034ec06f2e7e86c713218bff6f6911a77cbc.css">
+
+  <link rel="apple-touch-icon" href="https://perrotta.dev/apple-touch-icon.webp">
+</head>
+
+<body>
+  <div class="h-card" style="display:none;">
+    <a class="p-name u-url" href="https://perrotta.dev/">Thiago Perrotta</a>
+    <span class="p-nickname">thiagowfx</span><a class="u-email" href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;">&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;</a>
+    <img class="u-photo" src="https://perrotta.dev/thiagowfx.webp" alt="Thiago Perrotta">
+  </div>
+  <header>
+    <div class="header-top">
+      <a href="/" class="title" aria-label="not just serendipity">
+        <img src='https://perrotta.dev/thiagowfx.webp' alt="thiagowfx's avatar" width="32" height="32" fetchpriority="high">
+        <h1 class="title">¬ just serendipity 🍀<span class="visually-hidden"> (not just serendipity)</span></h1>
+      </a>
+      <div class="header-buttons">
+
+         <button id="search-toggle" aria-label="Search" title="Search (Ctrl/Cmd+K)">
+           <span id="search-toggle-icon">🔍</span>
+         </button>
+         <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+           <span id="theme-toggle-icon">☀️</span>
+         </button>
+       </div>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="/tags/bestof/">
+        <span class="nav-text">★</span>
+      </a>
+      <a href="/tags/bloggify/">
+        <span class="nav-text">🤖</span>
+      </a>
+      <a href="/posts/">
+        <span class="nav-text">Blog</span>
+      </a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-trigger" popovertarget="nav-dropdown-menu">
+          <span class="nav-text">More</span>
+          <span class="nav-dropdown-arrow">▼</span>
+        </button>
+        <div id="nav-dropdown-menu" class="nav-dropdown-menu" popover>
+          <a href="/search/" class="nav-dropdown-item">🔍 Search</a>
+          <a href="/blogroll/" class="nav-dropdown-item">📰 Blogroll</a>
+          <a href="/tags/" class="nav-dropdown-item">🏷️ Tags</a>
+          <a href="/categories/" class="nav-dropdown-item">📂 Categories</a>
+          <a href="/calendar/" class="nav-dropdown-item">📅 Calendar</a>
+          <a href="/graph/" class="nav-dropdown-item">🕸️ Graph</a>
+          <a href="/random/" class="nav-dropdown-item">🎲 Random</a>
+          <a href="/books/" class="nav-dropdown-item">📚 Books</a>
+          <a href="/tv-shows/" class="nav-dropdown-item">📺 TV Shows</a>
+          <a href="/projects/" class="nav-dropdown-item">🛠️ Projects</a>
+          <a href="/pomodoro/" class="nav-dropdown-item">🍅 Pomodoro</a>
+          <a href="/radio/" class="nav-dropdown-item">📻 Radio</a>
+          <a href="/cursed-knowledge/" class="nav-dropdown-item">👻 Cursed Knowledge</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+<script>
+  document.addEventListener('keydown', function(event) {
+    if (event.target.closest('input:not([type="hidden"]), textarea, [contenteditable="true"]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'j' || event.key === 'ArrowLeft') {
+      const prev = document.querySelector('[data-nav="prev"]');
+      if (prev && prev.href) window.location.href = prev.href;
+    } else if (event.key === 'k' || event.key === 'ArrowRight') {
+      const next = document.querySelector('[data-nav="next"]');
+      if (next && next.href) window.location.href = next.href;
+    }
+  });
+</script>
+<a href="https://perrotta.dev/2024/01/terraforming-a-linode-hello-world/" data-nav="prev" hidden></a>
+<a href="https://perrotta.dev/2024/01/sd-world-perform-a-full-system-upgrade/" data-nav="next" hidden></a>
+<article class="h-entry">
+<div class="article-header">
+  <h2>
+    <span>★</span>
+    <span class="p-name">(Google) Chrome for Testing: reliable downloads for browser automation</span>
+  </h2>
+  <div class="article-header-actions">
+      <button class="copy-markdown-btn" type="button" data-copy-markdown="/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/index.md" data-copy-source="https://perrotta.dev/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/" aria-label="Copy as Markdown" title="Copy as Markdown (Ctrl/Cmd/Alt-click to view source)">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <a class="view-markdown-link" href="/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/index.md" aria-label="View as Markdown" title="View as Markdown">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></svg>
+      </a>
+    <button id="fullscreen-btn" class="fullscreen-btn" aria-label="Toggle fullscreen mode" title="Toggle fullscreen mode (f)">
+      <span id="fullscreen-icon">⛶</span>
+    </button>
+  </div>
+</div>
+<p>
+  
+  <span class="pubdate-single">
+    <time class="dt-published" datetime='2024-01-25T18:27:04-03:00'>
+      25 Jan, 2024
+    </time>
+     • 1248 words   • 6 min 
+    
+    • updated <time datetime='2026-02-16'>16 Feb, 2026</time>
+    
+  </span>
+  
+</p>
+    <div class="old-entry-warning" role="note">
+      ⚠️ This post is over one year old. It may no longer be up to date or relevant. Opinions may have changed.
+    </div><div class="e-content"> <p>Let&rsquo;s discuss the <em>raison d&rsquo;etre</em> of <a href="https://developer.chrome.com/blog/chrome-for-testing">Google Chrome for
+Testing</a>, a project I was
+the Tech Lead of during my tenure on the Chrome Tooling / Browser Automation team
+at Google.</p>
+<p><a href="https://www.youtube.com/watch?v=9y4A15WCGdc">Once upon a time, a few (debugging) mistakes
+ago</a>, web developers would run
+(web) integration tests with <a href="https://www.w3.org/TR/webdriver2/">WebDriver
+Classic</a> using Google Chrome (or Chromium)<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>.
+This was a <a href="https://three-body-problem.fandom.com/wiki/Chaotic_Era">chaotic
+era</a>.</p>
+<p><em>&ldquo;Why?&rdquo;</em>, you may rightfully ask.</p>
+<ul>
+<li>The web browser and/or its components / extensions / etc could
+<strong>auto-update</strong> in-between successive test runs, yielding different test
+results, i.e. tests were not guaranteed to be hermetic / deterministic due to
+their (potentially) changing environment, yielding test flakiness</li>
+<li>Chrome adds an <strong>info bar</strong> whenever it is controlled in an automated
+fashion, which changes the CSS viewport, resulting in changes compared to a
+production environment. For example: an automated test that takes a
+screenshot would have a slightly smaller height whenever an infobar is
+present.</li>
+<li>There are no versioned Chrome builds for download. There&rsquo;s no <strong>browser
+pinning</strong>. As a developer you always download the latest version. This makes
+it hard to reason about invariants, especially when new browser versions
+introduce breaking changes, even seemingly small ones.
+— <strong>Corollary</strong>: The lack of versioned Chrome builds makes it hard to obtain
+a corresponding (matching)
+<a href="https://chromedriver.chromium.org/downloads">Chromedriver</a> version for
+Chrome. The mismatch (delta) could provoke testing inconsistencies whenever
+browser APIs diverge<sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup>.</li>
+</ul>
+<p>In order to address these (and other) issues, <a href="https://goo.gle/chrome-for-testing">Chrome for
+Testing</a> (hereafter &ldquo;CfT&rdquo;) was born. To
+clarify, today where are three flavours of Chrom*:</p>
+<ul>
+<li><strong>Chromium</strong>: the open-source project, <a href="https://chromium.org/">https://chromium.org/</a>. The root of all
+derivatives (Microsoft Edge, Brave, etc). It is available in full source
+form, but there are no (official) pre-built binaries for it.</li>
+<li><strong>Google Chrome</strong>: the proprietary, closed-source version of Chromium developed
+by Google. Think of it as Chromium on steroids. Google distributes pre-built
+Chrome binaries for every platform it supports.</li>
+<li><strong>Google Chrome for Testing</strong>: think of it as &ldquo;reproducible (or pinned, or
+frozen) Google Chrome&rdquo;. It is basically a snapshot of Google Chrome in a
+fixed time in the past, plus a few bits of developer-oriented features
+mentioned in this article.</li>
+</ul>
+<p>There are other <em>niceties</em> that Chrome for Testing accomplishes as of today:</p>
+<ul>
+<li>The <a href="https://chromedevtools.github.io/devtools-protocol/">CDP (Chrome DevTools
+Protocol)</a> experiment
+(&ldquo;Protocol Monitor&rdquo;) is enabled by default, out-of-the-box. This kind of
+experiment, which enriches your debugging toolbox, is exactly the sensible
+state you want during the development cycle.</li>
+<li>Mechanisms such as <a href="https://developer.chrome.com/blog/self-xss">self-XSS confirmation
+prompts</a> are disabled by default,
+which is the desired behavior for automation. Consider an analogy with
+setting
+<a href="https://askubuntu.com/questions/972516/debian-frontend-environment-variable"><code>DEBIAN_FRONTEND=noninteractive</code></a>
+when running <code>apt</code> in dockerfiles. You don&rsquo;t want prompts (even benign ones)
+to suddenly get in the way of your tests and end up interrupting their
+execution flow.</li>
+<li>Completely agnostic to the concept of &ldquo;Stable&rdquo; / &ldquo;Beta&rdquo; / &ldquo;Dev&rdquo;. If you have
+pinned versions, you don&rsquo;t need to care about any of that.</li>
+<li>CfT releases are made available alongside a subset of corresponding Google
+Chrome releases</li>
+</ul>
+<p>Something important to note:</p>
+<blockquote>
+<p><strong>Warning</strong>: Chrome for Testing has been created purely for browser
+automation and testing purposes, and is not suitable for daily browsing.</p>
+</blockquote>
+<p>The main reason for that is the fact that it does not auto-update. You could
+argue that it doesn&rsquo;t matter: Chrome for most linux distributions also does not
+auto-update by itself. The updates are normally deferred to the distribution&rsquo;s
+package manager (e.g. <code>apt</code>, <code>dnf</code>, <code>pacman</code>, etc). Why should it be different
+for Chrome for Testing?</p>
+<p>An additional point to consider here is that Chrome for Testing could have new
+features in the future that would be optimized for developers, not for end
+users. You don&rsquo;t want end users to shoot themselves on the foot, therefore it&rsquo;s
+easier, better and safer to do a blanket anti-recommendation of CfT for
+non-developers<sup id="fnref:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup>.</p>
+<p>Because of that, CfT cannot be made the default system browser.</p>
+<p>The easiest way to obtain CfT is via its public API, which is documented here:
+<a href="https://googlechromelabs.github.io/chrome-for-testing/">https://googlechromelabs.github.io/chrome-for-testing/</a>, or through the official
+<a href="https://pptr.dev/browsers-api">CLI utility</a> that is part of Puppeteer.</p>
+<p>Today, for all the reasons above (and more to come!), CfT is the de-facto
+recommended solution for browser automation for all things web applications and
+web platform testing. If you&rsquo;re currently using either Chromium or Google
+Chrome for these purposes, you should switch to it.</p>
+<h2 id="bonus-how-to-run-chrome-for-testing-in-ci">
+  Bonus: How to run Chrome for Testing in CI?
+  <a class="heading-anchor" href="#bonus-how-to-run-chrome-for-testing-in-ci" aria-label="Link to this section">#</a>
+</h2>
+<p>The <a href="https://github.com/GoogleChromeLabs/chromium-bidi">chromium-bidi</a> repository is an excellent (and simple-ish) example on how to do so<sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup>.</p>
+<p>Given a <code>.github/workflows/e2e.yml</code> file:</p>
+<div class="codeblock" data-lang="yaml">
+   <div class="codeblock-header">
+     <span class="codeblock-language">yaml</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">E2E tests</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nt">jobs</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">e2e</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l">ubuntu-latest</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">steps</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l">actions/checkout@v3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l">actions/setup-node@v3</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">with</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">node-version</span><span class="p">:</span><span class="w"> </span><span class="m">16</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l">npm ci</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># This is the exciting part wherein we fetch CfT.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c">#</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># Despite the &#34;chromium&#34; name, this is actually CfT.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c">#</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># We set a explicit shell to force &#34;set -eo pipefail&#34; so that,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># if the command fails, then the entire step fails.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># We do not want &#34;cut&#34; to run if the download fails for some reason.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c">#</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># The syntactic sugar of the parsing could be improved in a future</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># version of the CLI tool, but that&#39;s how it should be done for now.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c">#</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># We store the location of the CfT binary in an environment variable.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">Install Google Chrome for Testing</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">shell</span><span class="p">:</span><span class="w"> </span><span class="l">bash</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p">|</span><span class="sd">
+</span></span></span><span class="line"><span class="cl"><span class="sd">          cft_binary=&#34;$(npx @puppeteer/browsers install chromium@latest | cut -f 2- -d&#39; &#39;)&#34;
+</span></span></span><span class="line"><span class="cl"><span class="sd">          echo &#34;cft_binary=$cft_binary&#34; &gt;&gt; $GITHUB_ENV</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l">actions/setup-python@v4</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">with</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">python-version</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;3.10&#39;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l">pip install -r tests/requirements.txt</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># This is an example on how to run a test suite by explicitly pointing</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="c"># out to CfT, using the environment variable set earlier.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l">Run E2E tests</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l">npm run e2e</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">env</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">          </span><span class="nt">BROWSER_BIN</span><span class="p">:</span><span class="w"> </span><span class="l">${{ env.cft_binary }}</span></span></span></code></pre></div>
+</div>
+<p>You can find the complete version of this example in an <a href="https://github.com/GoogleChromeLabs/chromium-bidi/blob/7d0962eb85c014dbb2cace7d471dd29474f11eab/.github/workflows/e2e.yml">older
+commit</a>
+within that repository. The reason I link to an older commit is due to its
+direct usage of the <a href="https://pptr.dev/browsers-api">@puppeteer/browsers</a> CLI
+tool, which makes it easier to illustrate how to fetch CfT. Recent commits of
+the repository use a JS wrapper to do so, which is more flexible / robust for
+the purposes of that particular repository at the expense of decreased
+readability for a newcomer. Software Engineering is all about trade-offs after
+all.</p>
+<p>To fully realize the benefits of reproducibility, you should not use <code>latest</code>.
+Instead, pin the browser to a specific version.</p>
+<p>If using an environment variable (or a command-line flag) is not an option for
+some reason, then an alternative would be to create a symlink (<code>ln -s</code>) to
+<code>$cft_binary</code> from a place in the front of your <code>$PATH</code>. Or, alternatively,
+temporarily update your <code>$PATH</code> with the <code>dirname</code> of <code>$cft_binary</code>.</p>
+<p>Also, if you cannot or do not want to install <code>npm</code> (<code>npx</code>) just for the sake
+of fetching CfT<sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup>, then just fetch it directly (use <code>curl</code> or <code>wget</code>) from
+its <a href="https://github.com/GoogleChromeLabs/chrome-for-testing#json-api-endpoints">API
+endpoint</a>, for example:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% wget https://edgedl.me.gvt1.com/edgedl/chrome/chrome-for-testing/121.0.6167.85/linux64/chrome-linux64.zip</span></span></code></pre></div>
+</div>
+<p>Although note that this is not a future-proof way of fetching CfT. It&rsquo;s a
+simple shortcut. The better way is to query the JSON metadata file for a
+specific platform and browser version:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% curl https://googlechromelabs.github.io/chrome-for-testing/latest-patch-versions-per-build-with-downloads.json <span class="p">|</span> jq -r <span class="s1">&#39;.builds.&#34;121.0.6167&#34;.downloads.chrome[] | select(.platform == &#34;linux64&#34;).url&#39;</span></span></span></code></pre></div>
+</div>
+<p>&hellip;so that the download works even if the URL changes in the future <a href="https://github.com/GoogleChromeLabs/chrome-for-testing/pull/102">for some
+reason</a>.</p>
+<h2 id="references">
+  References
+  <a class="heading-anchor" href="#references" aria-label="Link to this section">#</a>
+</h2>
+<ul>
+<li>Chrome for Testing Design Document: <a href="https://goo.gle/chrome-for-testing">https://goo.gle/chrome-for-testing</a></li>
+<li><a href="https://developer.chrome.com/blog/self-xss#can_you_disable_it_for_test_automation">How Chrome DevTools helps to defend against self-XSS attacks</a></li>
+</ul>
+<div class="footnotes" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn:1">
+<p>For simplicity, referred to as just <em>Chrome</em> hereafter.&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:2">
+<p>You can find lots of such reports <a href="https://groups.google.com/g/chromedriver-users">on the ChromeDriver users group</a>.&#160;<a href="#fnref:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:3">
+<p>The same way you wouldn&rsquo;t recommend Arch Linux for linux newbies.&#160;<a href="#fnref:3" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:4">
+<p><strong>Disclaimer</strong>: I used to work on that repository, thus my self-assessment is clearly biased :-)&#160;<a href="#fnref:4" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:5">
+<p>I know, I know, JS bloat.&#160;<a href="#fnref:5" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+</ol>
+</div>
+<p><span class="post-end-mark">∎</span></p> </div><div class="post-footer-meta">
+<p style="text-align: center; margin: 2em 0 1em;">— § —</p>
+<div style="display: flex; justify-content: space-between">
+  
+  <p style="margin: 0;">
+    Reply via
+    <a
+      href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;?subject=Reply to: (Google) Chrome for Testing: reliable downloads for browser automation"
+      >email</a
+    >
+  </p>
+  
+  
+  <p style="margin: 0;"><a href="https://perrotta.dev/tags/bestof/">#bestof</a> <a href="https://perrotta.dev/tags/dev/">#dev</a>
+  </p>
+  
+</div>
+</div><div class="related-posts" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem; margin-top: 1.5rem;"><h4 id="related-posts" style="margin-top: 0;">Related Posts</h4>
+  <section style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;"><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2024/03/chrome-fresh-start-a-fresh-instance-of-google-chrome/">chrome-fresh: start a fresh instance of Google Chrome</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">I used to have the following handy script to launch a new (fresh!) instance of Google Chrome when working on Chrome for Testing in the Browser …</p><small style="color: var(--color-gray);">Mar 10, 2024</small>
+    </article><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2026/02/webdriver-bidi-from-spec-to-implementation/">WebDriver BiDi: from spec to implementation</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">Previously.
+Disclaimer: Some LLM magic was used in this blog post1.
+From mid-2022 to late 2023, I was one of the core contributors to chromium-bidi, …</p><small style="color: var(--color-gray);">Feb 16, 2026</small>
+    </article></section><p class="previously" style="margin-bottom: 0; margin-top: 0.5rem;"><a href="https://perrotta.dev/2024/01/terraforming-a-linode-hello-world/" title="Terraforming a Linode: hello world">Previously</a>, <a href="https://perrotta.dev/2024/01/synchronized-in-python/" title="Synchronized in Python">previously</a>, <a href="https://perrotta.dev/2022/05/tools-you-should-know-about-moreutils/" title="Tools you should know about: moreutils">previously</a>, <a href="https://perrotta.dev/2022/04/keychron-k2-on-macos-fix-home-and-end-keys/" title="Keychron K2 on macOS: fix Home and End keys">previously</a>, <a href="https://perrotta.dev/2022/02/wayland-from-i3-to-sway/" title="Wayland: from i3 to sway">previously</a>.
+  </p></div><div class="backlinks" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem 1.5rem 1rem; margin-top: 1.5rem;">
+  <h4 id="backlinks" style="margin-top: 0; margin-bottom: 0.25rem;">Backlinks</h4>
+  <ul style="margin-bottom: 0;"><li>
+      <a href="https://perrotta.dev/2026/02/webdriver-bidi-from-spec-to-implementation/">WebDriver BiDi: from spec to implementation</a>
+      <small style="color: var(--color-gray);">(Feb 16, 2026)</small>
+    </li><li>
+      <a href="https://perrotta.dev/2024/03/chrome-fresh-start-a-fresh-instance-of-google-chrome/">chrome-fresh: start a fresh instance of Google Chrome</a>
+      <small style="color: var(--color-gray);">(Mar 10, 2024)</small>
+    </li></ul>
+</div><div class="mini-graph">
+  <h4 id="connections"><a href="/graph/">Connections</a></h4>
+  <svg
+    viewBox="0 0 640 248"
+    role="img"
+    aria-label="Posts with direct links or shared tags"
+    preserveAspectRatio="xMidYMid meet"
+    paint-order="stroke">
+    <defs>
+      <marker
+        id="mini-graph-arrow"
+        viewBox="0 0 10 10"
+        refX="5"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto">
+        <path d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs><path class="mini-graph-direct-edge" marker-mid="url(#mini-graph-arrow)" d="M261,43 L324.5,50.5 L388,58" /><path class="mini-graph-direct-edge" marker-mid="url(#mini-graph-arrow)" d="M261,73 L324.5,65.5 L388,58" /><path class="mini-graph-tag-edge" d="M400,67 L348,153" /><path class="mini-graph-tag-edge" d="M348,175 L290,205" /><path class="mini-graph-tag-edge" d="M348,175 L510,205" /><path class="mini-graph-tag-edge" d="M400,67 L452,153" /><path class="mini-graph-tag-edge" d="M452,175 L290,205" /><path class="mini-graph-tag-edge" d="M452,175 L510,205" /><text class="mini-graph-header" x="242" y="14" text-anchor="end">Linked from</text><text class="mini-graph-header mini-graph-tag-header" x="400" y="130" text-anchor="middle">Shared tags</text><a class="mini-graph-direct" href="https://perrotta.dev/2024/03/chrome-fresh-start-a-fresh-instance-of-google-chrome/">
+        <title>chrome-fresh: start a fresh instance of Google Chrome</title>
+        <circle class="mini-graph-direct-node" cx="252" cy="43" r="5.5" />
+        <text class="mini-graph-direct-label" x="242" y="43" text-anchor="end" dy="0.35em">chrome-fresh: start a fresh…</text>
+      </a><a class="mini-graph-direct" href="https://perrotta.dev/2026/02/webdriver-bidi-from-spec-to-implementation/">
+        <title>WebDriver BiDi: from spec to implementation</title>
+        <circle class="mini-graph-direct-node" cx="252" cy="73" r="5.5" />
+        <text class="mini-graph-direct-label" x="242" y="73" text-anchor="end" dy="0.35em">WebDriver BiDi: from spec…</text>
+      </a><a class="mini-graph-tag-node" href="/tags/bestof/">
+        <title>View posts tagged bestof</title>
+        <rect x="304" y="154" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="348" y="164" text-anchor="middle" dy="0.35em">#bestof</text>
+      </a><a class="mini-graph-tag-node" href="/tags/dev/">
+        <title>View posts tagged dev</title>
+        <rect x="408" y="154" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="452" y="164" text-anchor="middle" dy="0.35em">#dev</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/09/goodbye/">
+        <title>Goodbye</title>
+        <circle class="mini-graph-tag-post-node" cx="290" cy="212" r="4.5" />
+        <text class="mini-graph-tag-label" x="290" y="231" text-anchor="middle">Goodbye</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/08/git-diff-against-the-default-branch/">
+        <title>git: diff against the default branch</title>
+        <circle class="mini-graph-tag-post-node" cx="510" cy="212" r="4.5" />
+        <text class="mini-graph-tag-label" x="510" y="231" text-anchor="middle">git: diff against the…</text>
+      </a><circle class="mini-graph-current" cx="400" cy="58" r="7" />
+    <text class="mini-graph-current-label" x="400" y="78" text-anchor="middle">(Google) Chrome for Testing: reliable…</text>
+  </svg><div class="mini-graph-list"><p class="mini-graph-list-header mini-graph-list-direct-header">Linked from</p>
+      <ul class="mini-graph-list-direct"><li><a href="https://perrotta.dev/2024/03/chrome-fresh-start-a-fresh-instance-of-google-chrome/">chrome-fresh: start a fresh instance of Google Chrome</a></li><li><a href="https://perrotta.dev/2026/02/webdriver-bidi-from-spec-to-implementation/">WebDriver BiDi: from spec to implementation</a></li></ul><p class="mini-graph-list-header">Shared tags</p>
+      <ul class="mini-graph-list-tags"><li>
+            <a href="https://perrotta.dev/2026/09/goodbye/">Goodbye</a>
+            <small>(<a href="/tags/bestof/">bestof</a>, <a href="/tags/dev/">dev</a>)</small>
+          </li><li>
+            <a href="https://perrotta.dev/2026/08/git-diff-against-the-default-branch/">git: diff against the default branch</a>
+            <small>(<a href="/tags/bestof/">bestof</a>, <a href="/tags/dev/">dev</a>)</small>
+          </li></ul></div>
+</div><a class="u-url" href="https://perrotta.dev/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/" aria-hidden="true" style="display:none;"></a>
+<span class="p-author h-card" style="display:none;">
+  <a class="p-name u-url" href="https://perrotta.dev/" rel="author">Thiago Perrotta</a>
+</span>
+</article>
+  </main>
+  <hr>
+  <footer>
+    <span>
+      © 2013 - 2026 Thiago Perrotta ·
+a fork of <a href="https://github.com/janraasch/hugo-bearblog/">hugo ʕ•ᴥ•ʔ bear</a> · <a href="/colophon">colophon</a> · <a href="/contact">contact</a> · <a href="https://perrotta.dev/index.xml">rss</a> · <a href="https://uptime.perrotta.dev/status/indianapolis">status</a>
+    </span>
+
+    <div class="badge-wrapper">
+      <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License">
+        <img src="https://perrotta.dev/vendor/cc-by-nc-sa-4.0-88x31.webp" width="88" height="31" alt="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License" loading="lazy">
+      </a>
+      <a target="_blank" href="https://indieweb.org/" title="IndieWebCamp">
+        <img src="https://perrotta.dev/vendor/indieweb88x31-flat.webp" width="88" height="31" alt="IndieWebCamp" loading="lazy">
+      </a>
+      <a target="_blank" href="https://512kb.club" title="512kb.club badge">
+        <img src="https://perrotta.dev/vendor/green-team.webp" width="88" height="31" alt="a proud member of the green team of 512KB club" loading="lazy">
+      </a>
+      <a target="_blank" href="https://powrss.com/" title="powRSS">
+        <img src="https://perrotta.dev/vendor/powrss-88-31.webp" width="88" height="31" alt="powRSS" loading="lazy">
+      </a>
+      <a target="_blank" href="https://www.vim.org/" title="Vim text editor">
+        <img src="https://perrotta.dev/vendor/vim.webp" width="88" height="31" alt="Vim text editor" loading="lazy">
+      </a>
+      <a target="_blank" href="https://edleeman.co.uk/cookie-zero/" title="Cookie Zero">
+        <img src="https://perrotta.dev/vendor/cookiezero.webp" width="88" height="31" alt="Cookie Zero" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/nu/?doc=https://perrotta.dev/" title="Valid HTML5">
+        <img src="https://perrotta.dev/vendor/html5-validator-badge.webp" width="88" height="31" alt="Valid HTML5" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/feed/check.cgi?url=https://perrotta.dev/index.xml" title="Valid RSS feed">
+        <img src="https://perrotta.dev/vendor/valid-rss-rogers.webp" width="88" height="31" alt="Valid RSS feed" loading="lazy">
+      </a>
+    </div>
+  </footer><dialog id="search-modal" class="search-modal" aria-label="Search" closedby="any">
+  <div class="search-modal-header">
+    <input type="text" id="search-modal-input" placeholder="Search posts... (use * as wildcard)" autocomplete="off">
+    <kbd class="search-modal-kbd">ESC</kbd>
+    <form class="search-modal-close-form" method="dialog">
+      <button class="search-modal-close" type="submit" aria-label="Close search" title="Close search">×</button>
+    </form>
+  </div>
+  <label class="search-content-toggle search-modal-content-toggle">
+    <input type="checkbox" id="search-modal-content-toggle">
+    Search post content
+  </label>
+  <div id="search-modal-info" class="search-info"></div>
+  <div id="search-modal-results" class="search-modal-results"></div>
+</dialog>
+<script type="module">
+  import { SearchIndex } from '\/js\/search.min.338ef3fdd4dadfd658d4ba5ea17bb4aa974582e63b2b9f44d9f1a2db6b2cd576.js';
+
+  const modal = document.getElementById('search-modal');
+  const modalInput = document.getElementById('search-modal-input');
+  const modalResults = document.getElementById('search-modal-results');
+  const modalInfo = document.getElementById('search-modal-info');
+  const contentSearch = document.getElementById('search-modal-content-toggle');
+  const lang = 'en' || 'en';
+  const langPath = lang === 'en' ? '' : '/' + lang;
+  const search = new SearchIndex(langPath);
+
+  const debounce = (fn, delay) => {
+    let timeout;
+    return (...args) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn(...args), delay);
+    };
+  };
+
+  const escapeHtml = (text) => {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  };
+
+  const highlightMatch = (text, query) => {
+    if (!text) return '';
+    const escaped = escapeHtml(text);
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    return terms.reduce((result, term) => {
+      const pattern = term.includes('*')
+        ? term.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^\\s]*')
+        : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return result.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+    }, escaped);
+  };
+
+  const loadSearchIndex = () => {
+    if (search.posts !== null) return Promise.resolve(search.posts);
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    return search.loadPosts()
+      .then(posts => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = '';
+        return posts;
+      })
+      .catch(err => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Search index load error:', err);
+      });
+  };
+
+  const performSearch = (query) => {
+    if (!search.posts) return;
+
+    const q = query.toLowerCase().trim();
+    if (q.length === 0) {
+      modalResults.innerHTML = '';
+      modalInfo.textContent = '';
+      return;
+    }
+
+    const results = search.search(q, search.posts, contentSearch.checked);
+    if (results.length === 0) {
+      modalInfo.textContent = 'No results found';
+      modalResults.innerHTML = '';
+      return;
+    }
+
+    modalInfo.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`;
+    modalResults.innerHTML = results.slice(0, 20).map(({ post }, i) => {
+      const tags = (post.tags ?? [])
+        .map(t => `<span class="search-tag">#${escapeHtml(t)}</span>`)
+        .join(' ');
+
+      return `
+        <a href="${escapeHtml(post.url)}" class="search-modal-result${i === 0 ? ' active' : ''}" data-index="${i}">
+          <span class="search-modal-result-title">${highlightMatch(post.title, query)}</span>
+          <span class="search-modal-result-meta">
+            <span class="search-result-date">${escapeHtml(post.date)}</span>
+            ${tags ? ` · ${tags}` : ''}
+          </span>
+        </a>
+      `;
+    }).join('');
+  };
+
+  let activeIndex = 0;
+
+  const updateActive = (newIndex) => {
+    const items = modalResults.querySelectorAll('.search-modal-result');
+    if (items.length === 0) return;
+    activeIndex = Math.max(0, Math.min(newIndex, items.length - 1));
+    items.forEach((item, i) => item.classList.toggle('active', i === activeIndex));
+    items[activeIndex].scrollIntoView({ block: 'nearest' });
+  };
+
+  const openModal = () => {
+    if (modal.open) return;
+    modal.showModal();
+    modalInput.focus();
+    loadSearchIndex().then(() => {
+      if (modalInput.value) performSearch(modalInput.value);
+    });
+  };
+
+  modal.addEventListener('close', () => {
+    modalInput.value = '';
+    modalResults.innerHTML = '';
+    modalInfo.textContent = '';
+    activeIndex = 0;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    }
+  });
+
+  modalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActive(activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      const items = modalResults.querySelectorAll('.search-modal-result');
+      if (items[activeIndex]) items[activeIndex].click();
+    }
+  });
+
+  const searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) searchToggle.addEventListener('click', openModal);
+
+  modalInput.addEventListener('input', debounce((e) => {
+    activeIndex = 0;
+    performSearch(e.target.value);
+  }, 150));
+  contentSearch.addEventListener('change', () => {
+    activeIndex = 0;
+    if (!contentSearch.checked) {
+      performSearch(modalInput.value);
+      return;
+    }
+
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    search.loadContent()
+      .then(() => {
+        modalInfo.classList.remove('loading');
+        performSearch(modalInput.value);
+      })
+      .catch(err => {
+        contentSearch.checked = false;
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Content search index load error:', err);
+      });
+  });
+</script>
+
+  <script src="/js/main.min.d1e6b4e53eeda413a2eb7b2ec1ef740096d0229c3fc3d75be675915a3cc7f86e.js" defer></script>
+</body>
+
+</html>

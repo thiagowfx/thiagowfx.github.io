@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en-us" id="root-html">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)">
+  <title class="title">cicd | ¬ just serendipity 🍀</title><meta name="title" content="cicd">
+<meta name="description" content="CI/CD: continuous integration / continuous delivery.
+What do we care about?
+Velocity / Speed: If it takes too long, it adds friction. Correctness / Safety / …">
+<meta name="keywords" content="dev,"><meta property="og:url" content="https://perrotta.dev/2026/01/cicd/">
+	<meta property="og:site_name" content="¬ just serendipity 🍀">
+	<meta property="og:title" content="cicd">
+	<meta property="og:description" content="CI/CD: continuous integration / continuous delivery.
+What do we care about?
+Velocity / Speed: If it takes too long, it adds friction. Correctness / Safety / Reliability: Reduce the blast radius. The pipeline should be readily available. Architecture (CI):
+Pre-submit checks: At Google, TAP Presubmit. In the open, pre-commit.com. There’s also husky (nodejs centric). And you could always use plain old vanilla .git/hooks. Post-submit checks: At Google, TAP PostSubmit. In the open, nightly cron jobs (e.g. with github workflows). There needs to be a notification mechanism. Email, slack, a CD dashboard. Test coverage report Formatters, linters, style guide Analyzers (static &amp; dynamic) Architecture (CD):">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-01-13T20:46:35-03:00">
+		<meta property="article:modified_time" content="2026-01-14T01:15:57-03:00">
+		<meta property="article:tag" content="Dev">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="cicd">
+	<meta name="twitter:description" content="CI/CD: continuous integration / continuous delivery.
+What do we care about?
+Velocity / Speed: If it takes too long, it adds friction. Correctness / Safety / Reliability: Reduce the blast radius. The pipeline should be readily available. Architecture (CI):
+Pre-submit checks: At Google, TAP Presubmit. In the open, pre-commit.com. There’s also husky (nodejs centric). And you could always use plain old vanilla .git/hooks. Post-submit checks: At Google, TAP PostSubmit. In the open, nightly cron jobs (e.g. with github workflows). There needs to be a notification mechanism. Email, slack, a CD dashboard. Test coverage report Formatters, linters, style guide Analyzers (static &amp; dynamic) Architecture (CD):">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "cicd",
+      "description": "CI/CD: continuous integration / continuous delivery.\nWhat do we care about?\nVelocity / Speed: If it takes too long, it adds friction. Correctness / Safety / …",
+      "url": "https://perrotta.dev/2026/01/cicd/",
+      "datePublished": "2026-01-13T20:46:35-03:00",
+      "dateModified": "2026-01-14T01:15:57-03:00",
+      "author": {"@type":"Person","name":"Thiago Perrotta","url":"https://perrotta.dev/"},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://perrotta.dev/2026/01/cicd/"
+      },"keywords": ["dev"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [{"@type":"ListItem","item":"https://perrotta.dev","name":"Home","position":1},{"@type":"ListItem","item":"https://perrotta.dev/posts/","name":"Posts","position":2},{"@type":"ListItem","name":"cicd","position":3}]
+    }
+  ]
+}
+</script><meta name="referrer" content="no-referrer-when-downgrade">
+  <link rel="icon" href="https://perrotta.dev/favicon.ico"><link rel="canonical" href="https://perrotta.dev/2026/01/cicd/"><link rel="alternate" type="text/markdown" href="https://perrotta.dev/2026/01/cicd/index.md" title="cicd"><link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="CC BY-NC-SA 4.0">
+  <link rel="author" href="https://perrotta.dev/" title="Thiago Perrotta"><link rel="stylesheet" href="/css/site.min.0f0ea1a10d0fe393b36da7477583034ec06f2e7e86c713218bff6f6911a77cbc.css">
+
+  <link rel="apple-touch-icon" href="https://perrotta.dev/apple-touch-icon.webp">
+</head>
+
+<body>
+  <div class="h-card" style="display:none;">
+    <a class="p-name u-url" href="https://perrotta.dev/">Thiago Perrotta</a>
+    <span class="p-nickname">thiagowfx</span><a class="u-email" href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;">&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;</a>
+    <img class="u-photo" src="https://perrotta.dev/thiagowfx.webp" alt="Thiago Perrotta">
+  </div>
+  <header>
+    <div class="header-top">
+      <a href="/" class="title" aria-label="not just serendipity">
+        <img src='https://perrotta.dev/thiagowfx.webp' alt="thiagowfx's avatar" width="32" height="32" fetchpriority="high">
+        <h1 class="title">¬ just serendipity 🍀<span class="visually-hidden"> (not just serendipity)</span></h1>
+      </a>
+      <div class="header-buttons">
+
+         <button id="search-toggle" aria-label="Search" title="Search (Ctrl/Cmd+K)">
+           <span id="search-toggle-icon">🔍</span>
+         </button>
+         <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+           <span id="theme-toggle-icon">☀️</span>
+         </button>
+       </div>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="/tags/bestof/">
+        <span class="nav-text">★</span>
+      </a>
+      <a href="/tags/bloggify/">
+        <span class="nav-text">🤖</span>
+      </a>
+      <a href="/posts/">
+        <span class="nav-text">Blog</span>
+      </a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-trigger" popovertarget="nav-dropdown-menu">
+          <span class="nav-text">More</span>
+          <span class="nav-dropdown-arrow">▼</span>
+        </button>
+        <div id="nav-dropdown-menu" class="nav-dropdown-menu" popover>
+          <a href="/search/" class="nav-dropdown-item">🔍 Search</a>
+          <a href="/blogroll/" class="nav-dropdown-item">📰 Blogroll</a>
+          <a href="/tags/" class="nav-dropdown-item">🏷️ Tags</a>
+          <a href="/categories/" class="nav-dropdown-item">📂 Categories</a>
+          <a href="/calendar/" class="nav-dropdown-item">📅 Calendar</a>
+          <a href="/graph/" class="nav-dropdown-item">🕸️ Graph</a>
+          <a href="/random/" class="nav-dropdown-item">🎲 Random</a>
+          <a href="/books/" class="nav-dropdown-item">📚 Books</a>
+          <a href="/tv-shows/" class="nav-dropdown-item">📺 TV Shows</a>
+          <a href="/projects/" class="nav-dropdown-item">🛠️ Projects</a>
+          <a href="/pomodoro/" class="nav-dropdown-item">🍅 Pomodoro</a>
+          <a href="/radio/" class="nav-dropdown-item">📻 Radio</a>
+          <a href="/cursed-knowledge/" class="nav-dropdown-item">👻 Cursed Knowledge</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+<script>
+  document.addEventListener('keydown', function(event) {
+    if (event.target.closest('input:not([type="hidden"]), textarea, [contenteditable="true"]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'j' || event.key === 'ArrowLeft') {
+      const prev = document.querySelector('[data-nav="prev"]');
+      if (prev && prev.href) window.location.href = prev.href;
+    } else if (event.key === 'k' || event.key === 'ArrowRight') {
+      const next = document.querySelector('[data-nav="next"]');
+      if (next && next.href) window.location.href = next.href;
+    }
+  });
+</script>
+<a href="https://perrotta.dev/2026/01/git-aicommit/" data-nav="prev" hidden></a>
+<a href="https://perrotta.dev/2026/01/rca/" data-nav="next" hidden></a>
+<article class="h-entry">
+<div class="article-header">
+  <h2>
+    <span class="p-name">cicd</span>
+  </h2>
+  <div class="article-header-actions">
+      <button class="copy-markdown-btn" type="button" data-copy-markdown="/2026/01/cicd/index.md" data-copy-source="https://perrotta.dev/2026/01/cicd/" aria-label="Copy as Markdown" title="Copy as Markdown (Ctrl/Cmd/Alt-click to view source)">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <a class="view-markdown-link" href="/2026/01/cicd/index.md" aria-label="View as Markdown" title="View as Markdown">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></svg>
+      </a>
+    <button id="fullscreen-btn" class="fullscreen-btn" aria-label="Toggle fullscreen mode" title="Toggle fullscreen mode (f)">
+      <span id="fullscreen-icon">⛶</span>
+    </button>
+  </div>
+</div>
+<p>
+  
+  <span class="pubdate-single">
+    <time class="dt-published" datetime='2026-01-13T20:46:35-03:00'>
+      13 Jan, 2026
+    </time>
+     • 676 words   • 4 min 
+    
+    • updated <time datetime='2026-01-14'>14 Jan, 2026</time>
+    
+  </span>
+  
+</p><div class="e-content"> <p><strong>CI/CD</strong>: continuous integration / continuous delivery.</p>
+<p>What do we care about?</p>
+<ul>
+<li><strong>Velocity / Speed</strong>: If it takes too long, it adds friction.</li>
+<li><strong>Correctness / Safety / Reliability</strong>: Reduce the blast radius. The pipeline
+should be readily available.</li>
+</ul>
+<p>Architecture (CI):</p>
+<ul>
+<li><strong>Pre-submit checks</strong>: At Google, TAP Presubmit. In the open, pre-commit.com.
+There&rsquo;s also husky (nodejs centric). And you could always use plain old
+vanilla <code>.git/hooks</code>.</li>
+<li><strong>Post-submit checks</strong>: At Google, TAP PostSubmit. In the open, nightly cron
+jobs (e.g. with github workflows). There needs to be a notification mechanism.
+Email, slack, a CD dashboard.</li>
+<li>Test coverage report</li>
+<li>Formatters, linters, style guide</li>
+<li>Analyzers (static &amp; dynamic)</li>
+</ul>
+<p>Architecture (CD):</p>
+<ul>
+<li>Canary (mitigate risks) – guinea pigs. Smoke testing.</li>
+<li>Gradual rollouts – replace little by little -&gt; rolling update.</li>
+<li>Blue-green deployments – maintain two sets of deployments, switch them
+dynamically. Zero-downtime, instant rollback, isolation for testing.</li>
+<li>Feature flags – dynamically toggle code paths on-demand (e.g. launchdarkly.com).</li>
+</ul>
+<p>Testing pipeline – Pyramid of testing:</p>
+<ul>
+<li>Small, frequent, fast.</li>
+<li>Big, occasional, slow.</li>
+<li>Unit tests (single module) -&gt; integration tests (various modules) -&gt;
+end-to-end tests (various parts of the system) -&gt; smoke tests (sanity check).</li>
+<li>Mocks, fakes, stubs.</li>
+<li>RpcReplay (Tin)</li>
+<li>Non-determinism: e.g. time, snynchronization, network, load, race conditions.</li>
+<li>Run tests locally vs in CI. Run tests hermetically, in an isolated fashion.
+Chrome for Testing.</li>
+<li>Multiple live environments: dev -&gt; staging -&gt; preprod -&gt; prod, or daily-7,
+daily-6, &hellip;, daily-1. Simpler: staging vs prod. Prod should be
+access-restricted / gated. Minimize permissions. Principle of least privilege.</li>
+</ul>
+<p>Infrastructure as Code (IaC): the best ever!!</p>
+<ul>
+<li>Ansible, Chef, Puppet, SaltStack, Pyinfra.</li>
+<li>Terraform, OpenTofu and friends: Pulumi (programming languages instead of HCL
+e.g. python, typescript), Terraform CDK.</li>
+<li>Crossplane (Kubernetes IaC).</li>
+<li>Declarative vs Imperative.</li>
+<li>Idempotency.</li>
+<li>In general, make updates via git / gitops, and let the harness apply changes
+to the cloud infra. Avoid modifying live servers directly (live patching),
+unless during emergencies (oncall -&gt; breakglass mechanisms).</li>
+<li>YAML, HCL, JSON. Gluing configuration languages all over the place.</li>
+</ul>
+<p>Migrations of new DB schema without downtime?</p>
+<ul>
+<li>Decouple the migration from the code deployment</li>
+<li>Make the DB support both schemas (when possible), add new columns</li>
+<li>Deploy the new code (binary change)</li>
+<li>Deprecate the old schema / column</li>
+<li>Once all replicas are updated, remove the old schema / column</li>
+<li>Backwards compatibility for the win!</li>
+</ul>
+<p>Slow build times?</p>
+<ul>
+<li>Caching (download of dependencies, generated artifacts, generated layers e.g.
+docker images)</li>
+<li>Parallelism – split + kick off multiple builds / tests (e.g. pytest supports
+this)</li>
+<li>Incremental builds – e.g. ccache, bazel/blaze, only build the parts of the
+graph that have changed</li>
+<li>Only build/test/run modified files -&gt; detect via simple patterns, wildcards</li>
+</ul>
+<p>When chaos ensues, what do you do?</p>
+<p>Roll back immediately! Fix issues later. Do a postmortem analysis later. Easier
+when you have cheap and/or automated rollbacks.</p>
+<p>GitOps: ArgoCD, FluxCD. Operator. Agent continually polls, instead of CI pushing
+changes. CI does not need access to prod.</p>
+<p>Hermetic / reproducible builds. Code signing. SBOM.</p>
+<p>DORA metrics / product health: deployment frequency, lead time for changes,
+change failure rate, time to restore service.</p>
+<p>How to secure CI/CD? Signed commits. Dependency pinning. Dependency cooldowns.
+Dependency scanning (some tools available for that). Beware of supply-chain
+attacks! Don&rsquo;t store secrets in the repo. Instead, use an external secrets
+manager like AWS&rsquo;s, HashiCorp Vault, etc.</p>
+<p>Flaky tests? Quarantine. Disable. Investigate off-line. Do not ever block the
+pipeline! Risks losing confidence there.</p>
+<p>Monorepo or various repos? Various repos: harder to maintain consistency,
+enforce patterns. Monorepo: LSCs (large-scale changes). CODEOWNERS.</p>
+<p>Security principles?</p>
+<ul>
+<li>Confidentiality (pssssh!!)</li>
+<li>Integrity (hashes)</li>
+<li>Availability (99.999%&hellip;)</li>
+<li>Authentication (it&rsquo;s me!)</li>
+<li>Authorization (yes, we can!)</li>
+<li>Non-repudiation (can&rsquo;t deny it!)</li>
+<li>Least privilege. Avoid: security through obscurity.</li>
+</ul>
+<p>A kubernetes operator is a specialized controller that aims to reconcile state +
+extends the base API with its own CRDs (e.g. external secrets, argocd,
+prometheus stack). Watch CRDs, implement lifecycle tasks.</p>
+<p>Do not forget hooks! Even Claude Code has them.</p>
+<p>A Software Bill of Materials is a structured list that enumerates every
+component, library, and dependency that makes up a software product. It provides
+provenance and version information for each item, enabling stakeholders to
+assess security, licensing, and supply‑chain risks. Good for CVEs. <span class="post-end-mark">∎</span></p>
+ </div><div class="post-footer-meta">
+<p style="text-align: center; margin: 2em 0 1em;">— § —</p>
+<div style="display: flex; justify-content: space-between">
+  
+  <p style="margin: 0;">
+    Reply via
+    <a
+      href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;?subject=Reply to: cicd"
+      >email</a
+    >
+  </p>
+  
+  
+  <p style="margin: 0;"><a href="https://perrotta.dev/categories/coding/">%coding</a> • <a href="https://perrotta.dev/tags/dev/">#dev</a>
+  </p>
+  
+</div>
+</div><div class="related-posts" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem; margin-top: 1.5rem;"><h4 id="related-posts" style="margin-top: 0;">Related Posts</h4>
+  <section style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;"><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2026/09/float/">float</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;"> python from math import floor, ceil assert floor(3.5) == 3 assert ceil(3.5) == 4 assert floor(3) == 3 assert ceil(3) == 3 assert …</p><small style="color: var(--color-gray);">Sep 07, 2026</small>
+    </article><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2026/06/c-vs-python/">C&#43;&#43; vs Python</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">When LeetCoding or participating in programming contests, it&rsquo;s worth to highlight a few differences between C++ and Python:
+cpp - maximum …</p><small style="color: var(--color-gray);">Jun 22, 2026</small>
+    </article></section><p class="previously" style="margin-bottom: 0; margin-top: 0.5rem;"><a href="https://perrotta.dev/2026/01/git-aicommit/" title="git aicommit">Previously</a>, <a href="https://perrotta.dev/2026/01/2026/" title="2026">previously</a>, <a href="https://perrotta.dev/2026/01/leetcode-%23692-top-k-frequent-words/" title="LeetCode #692: Top K Frequent Words">previously</a>, <a href="https://perrotta.dev/2026/01/ghostty-keybindings/" title="ghostty: keybindings">previously</a>, <a href="https://perrotta.dev/2026/01/heap/" title="heap">previously</a>.
+  </p></div><div class="mini-graph">
+  <h4 id="connections"><a href="/graph/">Connections</a></h4>
+  <svg
+    viewBox="0 0 640 232"
+    role="img"
+    aria-label="Posts with direct links or shared tags"
+    preserveAspectRatio="xMidYMid meet"
+    paint-order="stroke">
+    <defs>
+      <marker
+        id="mini-graph-arrow"
+        viewBox="0 0 10 10"
+        refX="5"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto">
+        <path d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs><path class="mini-graph-tag-edge" d="M320,59 L320,137" /><path class="mini-graph-tag-edge" d="M320,159 L210,189" /><path class="mini-graph-tag-edge" d="M320,159 L430,189" /><text class="mini-graph-header mini-graph-tag-header" x="320" y="114" text-anchor="middle">Shared tags</text><a class="mini-graph-tag-node" href="/tags/dev/">
+        <title>View posts tagged dev</title>
+        <rect x="276" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="320" y="148" text-anchor="middle" dy="0.35em">#dev</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/12/ghq-a-home-for-git-clones/">
+        <title>ghq: a home for git clones</title>
+        <circle class="mini-graph-tag-post-node" cx="210" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="210" y="215" text-anchor="middle">ghq: a home for git clones</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/12/prompt.md-a-per-repo-prompt-queue-for-llm-sessions/">
+        <title>PROMPT.md: a per-repo prompt queue for LLM sessions</title>
+        <circle class="mini-graph-tag-post-node" cx="430" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="430" y="215" text-anchor="middle">PROMPT.md: a per-repo…</text>
+      </a><circle class="mini-graph-current" cx="320" cy="50" r="7" />
+    <text class="mini-graph-current-label" x="320" y="70" text-anchor="middle">cicd</text>
+  </svg><div class="mini-graph-list"><p class="mini-graph-list-header">Shared tags</p>
+      <ul class="mini-graph-list-tags"><li>
+            <a href="https://perrotta.dev/2026/12/ghq-a-home-for-git-clones/">ghq: a home for git clones</a>
+            <small>(<a href="/tags/dev/">dev</a>)</small>
+          </li><li>
+            <a href="https://perrotta.dev/2026/12/prompt.md-a-per-repo-prompt-queue-for-llm-sessions/">PROMPT.md: a per-repo prompt queue for LLM sessions</a>
+            <small>(<a href="/tags/dev/">dev</a>)</small>
+          </li></ul></div>
+</div><a class="u-url" href="https://perrotta.dev/2026/01/cicd/" aria-hidden="true" style="display:none;"></a>
+<span class="p-author h-card" style="display:none;">
+  <a class="p-name u-url" href="https://perrotta.dev/" rel="author">Thiago Perrotta</a>
+</span>
+</article>
+  </main>
+  <hr>
+  <footer>
+    <span>
+      © 2013 - 2026 Thiago Perrotta ·
+a fork of <a href="https://github.com/janraasch/hugo-bearblog/">hugo ʕ•ᴥ•ʔ bear</a> · <a href="/colophon">colophon</a> · <a href="/contact">contact</a> · <a href="https://perrotta.dev/index.xml">rss</a> · <a href="https://uptime.perrotta.dev/status/indianapolis">status</a>
+    </span>
+
+    <div class="badge-wrapper">
+      <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License">
+        <img src="https://perrotta.dev/vendor/cc-by-nc-sa-4.0-88x31.webp" width="88" height="31" alt="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License" loading="lazy">
+      </a>
+      <a target="_blank" href="https://indieweb.org/" title="IndieWebCamp">
+        <img src="https://perrotta.dev/vendor/indieweb88x31-flat.webp" width="88" height="31" alt="IndieWebCamp" loading="lazy">
+      </a>
+      <a target="_blank" href="https://512kb.club" title="512kb.club badge">
+        <img src="https://perrotta.dev/vendor/green-team.webp" width="88" height="31" alt="a proud member of the green team of 512KB club" loading="lazy">
+      </a>
+      <a target="_blank" href="https://powrss.com/" title="powRSS">
+        <img src="https://perrotta.dev/vendor/powrss-88-31.webp" width="88" height="31" alt="powRSS" loading="lazy">
+      </a>
+      <a target="_blank" href="https://www.vim.org/" title="Vim text editor">
+        <img src="https://perrotta.dev/vendor/vim.webp" width="88" height="31" alt="Vim text editor" loading="lazy">
+      </a>
+      <a target="_blank" href="https://edleeman.co.uk/cookie-zero/" title="Cookie Zero">
+        <img src="https://perrotta.dev/vendor/cookiezero.webp" width="88" height="31" alt="Cookie Zero" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/nu/?doc=https://perrotta.dev/" title="Valid HTML5">
+        <img src="https://perrotta.dev/vendor/html5-validator-badge.webp" width="88" height="31" alt="Valid HTML5" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/feed/check.cgi?url=https://perrotta.dev/index.xml" title="Valid RSS feed">
+        <img src="https://perrotta.dev/vendor/valid-rss-rogers.webp" width="88" height="31" alt="Valid RSS feed" loading="lazy">
+      </a>
+    </div>
+  </footer><dialog id="search-modal" class="search-modal" aria-label="Search" closedby="any">
+  <div class="search-modal-header">
+    <input type="text" id="search-modal-input" placeholder="Search posts... (use * as wildcard)" autocomplete="off">
+    <kbd class="search-modal-kbd">ESC</kbd>
+    <form class="search-modal-close-form" method="dialog">
+      <button class="search-modal-close" type="submit" aria-label="Close search" title="Close search">×</button>
+    </form>
+  </div>
+  <label class="search-content-toggle search-modal-content-toggle">
+    <input type="checkbox" id="search-modal-content-toggle">
+    Search post content
+  </label>
+  <div id="search-modal-info" class="search-info"></div>
+  <div id="search-modal-results" class="search-modal-results"></div>
+</dialog>
+<script type="module">
+  import { SearchIndex } from '\/js\/search.min.338ef3fdd4dadfd658d4ba5ea17bb4aa974582e63b2b9f44d9f1a2db6b2cd576.js';
+
+  const modal = document.getElementById('search-modal');
+  const modalInput = document.getElementById('search-modal-input');
+  const modalResults = document.getElementById('search-modal-results');
+  const modalInfo = document.getElementById('search-modal-info');
+  const contentSearch = document.getElementById('search-modal-content-toggle');
+  const lang = 'en' || 'en';
+  const langPath = lang === 'en' ? '' : '/' + lang;
+  const search = new SearchIndex(langPath);
+
+  const debounce = (fn, delay) => {
+    let timeout;
+    return (...args) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn(...args), delay);
+    };
+  };
+
+  const escapeHtml = (text) => {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  };
+
+  const highlightMatch = (text, query) => {
+    if (!text) return '';
+    const escaped = escapeHtml(text);
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    return terms.reduce((result, term) => {
+      const pattern = term.includes('*')
+        ? term.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^\\s]*')
+        : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return result.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+    }, escaped);
+  };
+
+  const loadSearchIndex = () => {
+    if (search.posts !== null) return Promise.resolve(search.posts);
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    return search.loadPosts()
+      .then(posts => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = '';
+        return posts;
+      })
+      .catch(err => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Search index load error:', err);
+      });
+  };
+
+  const performSearch = (query) => {
+    if (!search.posts) return;
+
+    const q = query.toLowerCase().trim();
+    if (q.length === 0) {
+      modalResults.innerHTML = '';
+      modalInfo.textContent = '';
+      return;
+    }
+
+    const results = search.search(q, search.posts, contentSearch.checked);
+    if (results.length === 0) {
+      modalInfo.textContent = 'No results found';
+      modalResults.innerHTML = '';
+      return;
+    }
+
+    modalInfo.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`;
+    modalResults.innerHTML = results.slice(0, 20).map(({ post }, i) => {
+      const tags = (post.tags ?? [])
+        .map(t => `<span class="search-tag">#${escapeHtml(t)}</span>`)
+        .join(' ');
+
+      return `
+        <a href="${escapeHtml(post.url)}" class="search-modal-result${i === 0 ? ' active' : ''}" data-index="${i}">
+          <span class="search-modal-result-title">${highlightMatch(post.title, query)}</span>
+          <span class="search-modal-result-meta">
+            <span class="search-result-date">${escapeHtml(post.date)}</span>
+            ${tags ? ` · ${tags}` : ''}
+          </span>
+        </a>
+      `;
+    }).join('');
+  };
+
+  let activeIndex = 0;
+
+  const updateActive = (newIndex) => {
+    const items = modalResults.querySelectorAll('.search-modal-result');
+    if (items.length === 0) return;
+    activeIndex = Math.max(0, Math.min(newIndex, items.length - 1));
+    items.forEach((item, i) => item.classList.toggle('active', i === activeIndex));
+    items[activeIndex].scrollIntoView({ block: 'nearest' });
+  };
+
+  const openModal = () => {
+    if (modal.open) return;
+    modal.showModal();
+    modalInput.focus();
+    loadSearchIndex().then(() => {
+      if (modalInput.value) performSearch(modalInput.value);
+    });
+  };
+
+  modal.addEventListener('close', () => {
+    modalInput.value = '';
+    modalResults.innerHTML = '';
+    modalInfo.textContent = '';
+    activeIndex = 0;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    }
+  });
+
+  modalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActive(activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      const items = modalResults.querySelectorAll('.search-modal-result');
+      if (items[activeIndex]) items[activeIndex].click();
+    }
+  });
+
+  const searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) searchToggle.addEventListener('click', openModal);
+
+  modalInput.addEventListener('input', debounce((e) => {
+    activeIndex = 0;
+    performSearch(e.target.value);
+  }, 150));
+  contentSearch.addEventListener('change', () => {
+    activeIndex = 0;
+    if (!contentSearch.checked) {
+      performSearch(modalInput.value);
+      return;
+    }
+
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    search.loadContent()
+      .then(() => {
+        modalInfo.classList.remove('loading');
+        performSearch(modalInput.value);
+      })
+      .catch(err => {
+        contentSearch.checked = false;
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Content search index load error:', err);
+      });
+  });
+</script>
+
+  <script src="/js/main.min.d1e6b4e53eeda413a2eb7b2ec1ef740096d0229c3fc3d75be675915a3cc7f86e.js" defer></script>
+</body>
+
+</html>
