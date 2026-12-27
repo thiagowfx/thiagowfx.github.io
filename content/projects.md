@@ -11,7 +11,7 @@ This is the closest I have to a [`/now`](https://sive.rs/now3) page.
 - ★ [not just serendipity](https://github.com/thiagowfx/thiagowfx.github.io) - My blog, built with Hugo (this site)
 - ★ [pancake](https://github.com/thiagowfx/pancake) - A potpourri of sweet ingredients – miscellaneous utilities
 - ★ [skills](https://github.com/thiagowfx/skills) - My personal Gen-AI / Claude Code skills, as a plugin marketplace
-- - [pi-toolkit](https://github/com/thiagowfx/pi-toolkit) - My personal toolkit of [Pi](https://pi.dev) extensions
+- ★ [pi-toolkit](https://github/com/thiagowfx/pi-toolkit) - My personal toolkit of [Pi](https://pi.dev) extensions
 - [adventofcode](https://github.com/thiagowfx/adventofcode) - My Advent of Code solutions
 - [homebrew-taps](https://github.com/thiagowfx/homebrew-taps) - My Homebrew taps with personal formulas and tooling
 - [pre-commit-hooks](https://github.com/thiagowfx/pre-commit-hooks) - A collection of useful hooks for pre-commit.com
