@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en-us" id="root-html">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)">
+  <title class="title">Ghostty | ¬ just serendipity 🍀</title><meta name="title" content="Ghostty">
+<meta name="description" content="From the series: yet another terminal emulator in Rust Zig™:
+XKCD Courtesy of Randall Munroe
+https://ghostty.org/
+Ghostty is a fast, feature-rich, and …">
+<meta name="keywords" content="dev,ghostty,"><meta property="og:url" content="https://perrotta.dev/2024/12/ghostty/">
+	<meta property="og:site_name" content="¬ just serendipity 🍀">
+	<meta property="og:title" content="Ghostty">
+	<meta property="og:description" content="From the series: yet another terminal emulator in Rust Zig™:
+XKCD Courtesy of Randall Munroe
+https://ghostty.org/
+Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration.
+So you just recreated Alacritty / Kitty?
+Popularity on Hacker News exploded, with over 2k stars. For some reason, anything written in Rust Zig automatically becomes popular.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2024-12-28T17:50:31-03:00">
+		<meta property="article:modified_time" content="2026-01-18T22:11:45-03:00">
+		<meta property="article:tag" content="Dev">
+		<meta property="article:tag" content="Ghostty">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Ghostty">
+	<meta name="twitter:description" content="From the series: yet another terminal emulator in Rust Zig™:
+XKCD Courtesy of Randall Munroe
+https://ghostty.org/
+Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration.
+So you just recreated Alacritty / Kitty?
+Popularity on Hacker News exploded, with over 2k stars. For some reason, anything written in Rust Zig automatically becomes popular.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Ghostty",
+      "description": "From the series: yet another terminal emulator in Rust Zig™:\nXKCD Courtesy of Randall Munroe\nhttps://ghostty.org/\nGhostty is a fast, feature-rich, and …",
+      "url": "https://perrotta.dev/2024/12/ghostty/",
+      "datePublished": "2024-12-28T17:50:31-03:00",
+      "dateModified": "2026-01-18T22:11:45-03:00",
+      "author": {"@type":"Person","name":"Thiago Perrotta","url":"https://perrotta.dev/"},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://perrotta.dev/2024/12/ghostty/"
+      },"keywords": ["dev","ghostty"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [{"@type":"ListItem","item":"https://perrotta.dev","name":"Home","position":1},{"@type":"ListItem","item":"https://perrotta.dev/posts/","name":"Posts","position":2},{"@type":"ListItem","name":"Ghostty","position":3}]
+    }
+  ]
+}
+</script><meta name="referrer" content="no-referrer-when-downgrade">
+  <link rel="icon" href="https://perrotta.dev/favicon.ico"><link rel="canonical" href="https://perrotta.dev/2024/12/ghostty/"><link rel="alternate" type="text/markdown" href="https://perrotta.dev/2024/12/ghostty/index.md" title="Ghostty"><link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="CC BY-NC-SA 4.0">
+  <link rel="author" href="https://perrotta.dev/" title="Thiago Perrotta"><link rel="stylesheet" href="/css/site.min.0f0ea1a10d0fe393b36da7477583034ec06f2e7e86c713218bff6f6911a77cbc.css">
+
+  <link rel="apple-touch-icon" href="https://perrotta.dev/apple-touch-icon.webp">
+</head>
+
+<body>
+  <div class="h-card" style="display:none;">
+    <a class="p-name u-url" href="https://perrotta.dev/">Thiago Perrotta</a>
+    <span class="p-nickname">thiagowfx</span><a class="u-email" href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;">&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;</a>
+    <img class="u-photo" src="https://perrotta.dev/thiagowfx.webp" alt="Thiago Perrotta">
+  </div>
+  <header>
+    <div class="header-top">
+      <a href="/" class="title" aria-label="not just serendipity">
+        <img src='https://perrotta.dev/thiagowfx.webp' alt="thiagowfx's avatar" width="32" height="32" fetchpriority="high">
+        <h1 class="title">¬ just serendipity 🍀<span class="visually-hidden"> (not just serendipity)</span></h1>
+      </a>
+      <div class="header-buttons">
+
+         <button id="search-toggle" aria-label="Search" title="Search (Ctrl/Cmd+K)">
+           <span id="search-toggle-icon">🔍</span>
+         </button>
+         <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+           <span id="theme-toggle-icon">☀️</span>
+         </button>
+       </div>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="/tags/bestof/">
+        <span class="nav-text">★</span>
+      </a>
+      <a href="/tags/bloggify/">
+        <span class="nav-text">🤖</span>
+      </a>
+      <a href="/posts/">
+        <span class="nav-text">Blog</span>
+      </a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-trigger" popovertarget="nav-dropdown-menu">
+          <span class="nav-text">More</span>
+          <span class="nav-dropdown-arrow">▼</span>
+        </button>
+        <div id="nav-dropdown-menu" class="nav-dropdown-menu" popover>
+          <a href="/search/" class="nav-dropdown-item">🔍 Search</a>
+          <a href="/blogroll/" class="nav-dropdown-item">📰 Blogroll</a>
+          <a href="/tags/" class="nav-dropdown-item">🏷️ Tags</a>
+          <a href="/categories/" class="nav-dropdown-item">📂 Categories</a>
+          <a href="/calendar/" class="nav-dropdown-item">📅 Calendar</a>
+          <a href="/graph/" class="nav-dropdown-item">🕸️ Graph</a>
+          <a href="/random/" class="nav-dropdown-item">🎲 Random</a>
+          <a href="/books/" class="nav-dropdown-item">📚 Books</a>
+          <a href="/tv-shows/" class="nav-dropdown-item">📺 TV Shows</a>
+          <a href="/projects/" class="nav-dropdown-item">🛠️ Projects</a>
+          <a href="/pomodoro/" class="nav-dropdown-item">🍅 Pomodoro</a>
+          <a href="/radio/" class="nav-dropdown-item">📻 Radio</a>
+          <a href="/cursed-knowledge/" class="nav-dropdown-item">👻 Cursed Knowledge</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+<script>
+  document.addEventListener('keydown', function(event) {
+    if (event.target.closest('input:not([type="hidden"]), textarea, [contenteditable="true"]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'j' || event.key === 'ArrowLeft') {
+      const prev = document.querySelector('[data-nav="prev"]');
+      if (prev && prev.href) window.location.href = prev.href;
+    } else if (event.key === 'k' || event.key === 'ArrowRight') {
+      const next = document.querySelector('[data-nav="next"]');
+      if (next && next.href) window.location.href = next.href;
+    }
+  });
+</script>
+<a href="https://perrotta.dev/2024/12/optimize-images/" data-nav="prev" hidden></a>
+<a href="https://perrotta.dev/2024/12/miniflux-global-blocklist/" data-nav="next" hidden></a>
+<article class="h-entry">
+<div class="article-header">
+  <h2>
+    <span class="p-name">Ghostty</span>
+  </h2>
+  <div class="article-header-actions">
+      <button class="copy-markdown-btn" type="button" data-copy-markdown="/2024/12/ghostty/index.md" data-copy-source="https://perrotta.dev/2024/12/ghostty/" aria-label="Copy as Markdown" title="Copy as Markdown (Ctrl/Cmd/Alt-click to view source)">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <a class="view-markdown-link" href="/2024/12/ghostty/index.md" aria-label="View as Markdown" title="View as Markdown">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></svg>
+      </a>
+    <button id="fullscreen-btn" class="fullscreen-btn" aria-label="Toggle fullscreen mode" title="Toggle fullscreen mode (f)">
+      <span id="fullscreen-icon">⛶</span>
+    </button>
+  </div>
+</div>
+<p>
+  
+  <span class="pubdate-single">
+    <time class="dt-published" datetime='2024-12-28T17:50:31-03:00'>
+      28 Dec, 2024
+    </time>
+     • 396 words   • 2 min 
+    
+    • updated <time datetime='2026-01-18'>18 Jan, 2026</time>
+    
+  </span>
+  
+</p>
+    <div class="old-entry-warning" role="note">
+      ⚠️ This post is over one year old. It may no longer be up to date or relevant. Opinions may have changed.
+    </div><div class="e-content"> <p>From the series: yet another terminal emulator in <del>Rust</del> Zig™:</p>
+<figure><a href="https://xkcd.com/927/"><img src="https://imgs.xkcd.com/comics/standards.png"
+			alt="Fortunately, the charging one has been solved now that we&#39;ve all standardized on mini-USB. Or is it micro-USB? Shit."></a><figcaption>
+			<p>XKCD Courtesy of Randall Munroe</p>
+		</figcaption>
+</figure>
+
+<blockquote>
+<p><a href="https://ghostty.org/">https://ghostty.org/</a></p>
+<p>Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration.</p>
+</blockquote>
+<p>So you just recreated Alacritty / Kitty?</p>
+<p>Popularity on <a href="https://news.ycombinator.com/item?id=42517447">Hacker News</a> exploded, with over 2k stars.
+For some reason, anything written in <del>Rust</del> Zig automatically becomes popular.</p>
+<p>Snark aside, I tested it yesterday on macOS and it turns out it&rsquo;s quite amazing.</p>
+<p>In particular, I like:</p>
+<ul>
+<li>it&rsquo;s fast</li>
+<li>it&rsquo;s minimalist, and yet it&rsquo;s feature-rich in an unobtrusive way</li>
+<li>it&rsquo;s native (no Electron and friends, amen)</li>
+<li>it has sensible configuration defaults</li>
+</ul>
+<p>It resembles my experience of using <a href="https://alacritty.org/">Alacritty</a> on Linux<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>.</p>
+<p>I just have three gripes<sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup> with it until I am able to fully adopt it:</p>
+<h2 id="1-ssh-does-not-work-out-of-the-box-due-to-xterm-shenanigans">
+  1. <code>ssh</code> does not work out-of-the-box due to <code>xterm</code> shenanigans
+  <a class="heading-anchor" href="#1-ssh-does-not-work-out-of-the-box-due-to-xterm-shenanigans" aria-label="Link to this section">#</a>
+</h2>
+<p><a href="https://github.com/ghostty-org/ghostty/discussions/3161">https://github.com/ghostty-org/ghostty/discussions/3161</a>:</p>
+<blockquote>
+<p>Error opening terminal: xterm-ghostty.</p>
+</blockquote>
+<p>They do provide a <a href="https://ghostty.org/docs/help/terminfo#configure-ssh-to-fall-back-to-a-known-terminfo-entry">workaround</a>,
+by the means of making a change to <code>~/.ssh/config</code>:</p>
+<div class="codeblock">
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plaintext" data-lang="plaintext"><span class="line"><span class="cl"># .ssh/config
+</span></span><span class="line"><span class="cl">Host *
+</span></span><span class="line"><span class="cl">  SetEnv TERM=xterm-256color</span></span></code></pre></div>
+</div>
+<p>The workaround suffices.</p>
+<h2 id="2-blinking-cursor">
+  2. Blinking cursor
+  <a class="heading-anchor" href="#2-blinking-cursor" aria-label="Link to this section">#</a>
+</h2>
+<p>When using <code>zsh</code>, it&rsquo;s impossible to make the cursor stop blinking.</p>
+<p>There&rsquo;s <a href="https://github.com/ghostty-org/ghostty/discussions/2812#discussioncomment-11686920">an issue</a> about it:</p>
+<blockquote>
+<p>Setting <code>cursor-style-blink</code> to <code>false</code> has virtually no effect because shell integration will automatically turn on blinking.</p>
+</blockquote>
+<p>I also jumped on the bandwagon with a <a href="https://github.com/ghostty-org/ghostty/discussions/2812#discussioncomment-11680349">comment</a> there:</p>
+<blockquote>
+<p>I use <a href="https://grml.org/zsh">grml-zsh-config</a>. When opening Ghostty, it starts with a bar+blinking cursor(1).</p>
+<p>When spawning a new <code>zsh</code> shell within <code>zsh</code>, it changes to a block+non-blocking cursor(2).</p>
+<p>(2) is the desired behavior – iTerm2 and Terminal.app both do it out-of-the-box. I am not sure why Ghostty sets a bar+blinking cursor, whilst the other terminal emulators do not.</p>
+<p>This discussion / issue seems to track down the root cause. I would suggest converting it back to an Issue. Happy to provide logs and/or more info if it helps!</p>
+</blockquote>
+<p>There&rsquo;s no elegant workaround for 2). Should they ever fix that issue, I am ready to switch from iTerm2.</p>
+<p><strong>Edit(2024-12-29)</strong>: The following config works to achieve (2):</p>
+<div class="codeblock">
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plaintext" data-lang="plaintext"><span class="line"><span class="cl">cursor-style-blink = false
+</span></span><span class="line"><span class="cl">shell-integration-features = no-cursor</span></span></code></pre></div>
+</div>
+<h2 id="3-no-scrollback-search">
+  3. No scrollback search
+  <a class="heading-anchor" href="#3-no-scrollback-search" aria-label="Link to this section">#</a>
+</h2>
+<p><strong>Edit(2024-12-29)</strong>: This section was added afterwards. The initial post only
+had two gripes.</p>
+<p><a href="https://github.com/ghostty-org/ghostty/issues/189">There is no <code>Cmd + f</code> to
+search</a>. This is a big deal.
+It&rsquo;s just a matter of time: the FR has lots of upvotes.</p>
+<p>iTerm2 is great, but it has way too many features, and I barely use any. <span class="post-end-mark">∎</span></p>
+<div class="footnotes" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn:1">
+<p>On macOS, Alacritty isn&rsquo;t really great.&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:2">
+<p><a href="https://perrotta.dev/2022/03/macos-terminal-app-gripes/">Seems familiar</a>.&#160;<a href="#fnref:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+</ol>
+</div>
+ </div><div class="post-footer-meta">
+<p style="text-align: center; margin: 2em 0 1em;">— § —</p>
+<div style="display: flex; justify-content: space-between">
+  
+  <p style="margin: 0;">
+    Reply via
+    <a
+      href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;?subject=Reply to: Ghostty"
+      >email</a
+    >
+  </p>
+  
+  
+  <p style="margin: 0;"><a href="https://perrotta.dev/tags/dev/">#dev</a> <a href="https://perrotta.dev/tags/ghostty/">#ghostty</a>
+  </p>
+  
+</div>
+</div><div class="related-posts" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem; margin-top: 1.5rem;"><h4 id="related-posts" style="margin-top: 0;">Related Posts</h4>
+  <section style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;"><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2025/07/ghostty-migrating-config-to-dotfiles/">Ghostty: migrating config to dotfiles</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">This year I migrated my terminal application from iTerm2 to Ghostty on macOS.
+Ghostty has great defaults; I find that there are only a handful of …</p><small style="color: var(--color-gray);">Jul 21, 2025</small>
+    </article><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2025/01/ghostty-find-popular-themes/">ghostty: find popular themes</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">Ghostty 1.0 was barely released and it&rsquo;s already quite popular.
+I&rsquo;ve been daily driving it since December last year and it has been quite …</p><small style="color: var(--color-gray);">Jan 09, 2025</small>
+    </article></section><p class="previously" style="margin-bottom: 0; margin-top: 0.5rem;"><a href="https://perrotta.dev/2024/12/optimize-images/" title="Optimize images">Previously</a>, <a href="https://perrotta.dev/2024/12/ios-safari-with-large-fonts/" title="iOS safari with large fonts">previously</a>, <a href="https://perrotta.dev/2024/12/ollama-hello-world/" title="Ollama: Hello World">previously</a>, <a href="https://perrotta.dev/2024/12/folderify-generate-macos-folder-icons-natively/" title="Folderify: Generate macOS folder icons natively">previously</a>, <a href="https://perrotta.dev/2024/12/site-performance-with-lighthouse/" title="Site performance with Lighthouse">previously</a>.
+  </p></div><div class="backlinks" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem 1.5rem 1rem; margin-top: 1.5rem;">
+  <h4 id="backlinks" style="margin-top: 0; margin-bottom: 0.25rem;">Backlinks</h4>
+  <ul style="margin-bottom: 0;"><li>
+      <a href="https://perrotta.dev/2025/07/ghostty-migrating-config-to-dotfiles/">Ghostty: migrating config to dotfiles</a>
+      <small style="color: var(--color-gray);">(Jul 21, 2025)</small>
+    </li><li>
+      <a href="https://perrotta.dev/2025/01/ghostty-find-popular-themes/">ghostty: find popular themes</a>
+      <small style="color: var(--color-gray);">(Jan 09, 2025)</small>
+    </li></ul>
+</div><div class="mini-graph">
+  <h4 id="connections"><a href="/graph/">Connections</a></h4>
+  <svg
+    viewBox="0 0 640 248"
+    role="img"
+    aria-label="Posts with direct links or shared tags"
+    preserveAspectRatio="xMidYMid meet"
+    paint-order="stroke">
+    <defs>
+      <marker
+        id="mini-graph-arrow"
+        viewBox="0 0 10 10"
+        refX="5"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto">
+        <path d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs><path class="mini-graph-direct-edge" marker-mid="url(#mini-graph-arrow)" d="M181,43 L244.5,50.5 L308,58" /><path class="mini-graph-direct-edge" marker-mid="url(#mini-graph-arrow)" d="M181,73 L244.5,65.5 L308,58" /><path class="mini-graph-direct-edge" marker-mid="url(#mini-graph-arrow)" d="M332,58 L395.5,58 L459,58" /><path class="mini-graph-tag-edge" d="M320,67 L268,153" /><path class="mini-graph-tag-edge" d="M268,175 L210,205" /><path class="mini-graph-tag-edge" d="M268,175 L430,205" /><path class="mini-graph-tag-edge" d="M320,67 L372,153" /><path class="mini-graph-tag-edge" d="M372,175 L210,205" /><path class="mini-graph-tag-edge" d="M372,175 L430,205" /><text class="mini-graph-header" x="162" y="14" text-anchor="end">Linked from</text><text class="mini-graph-header" x="478" y="14">Links to</text><text class="mini-graph-header mini-graph-tag-header" x="320" y="130" text-anchor="middle">Shared tags</text><a class="mini-graph-direct" href="https://perrotta.dev/2025/01/ghostty-find-popular-themes/">
+        <title>ghostty: find popular themes</title>
+        <circle class="mini-graph-direct-node" cx="172" cy="43" r="5.5" />
+        <text class="mini-graph-direct-label" x="162" y="43" text-anchor="end" dy="0.35em">ghostty: find popular…</text>
+      </a><a class="mini-graph-direct" href="https://perrotta.dev/2025/07/ghostty-migrating-config-to-dotfiles/">
+        <title>Ghostty: migrating config to dotfiles</title>
+        <circle class="mini-graph-direct-node" cx="172" cy="73" r="5.5" />
+        <text class="mini-graph-direct-label" x="162" y="73" text-anchor="end" dy="0.35em">Ghostty: migrating config…</text>
+      </a><a class="mini-graph-direct" href="https://perrotta.dev/2022/03/macos-terminal-app-gripes/">
+        <title>macOS terminal app gripes</title>
+        <circle class="mini-graph-direct-node" cx="468" cy="58" r="5.5" />
+        <text class="mini-graph-direct-label" x="478" y="58" dy="0.35em">macOS terminal app gripes</text>
+      </a><a class="mini-graph-tag-node" href="/tags/dev/">
+        <title>View posts tagged dev</title>
+        <rect x="224" y="154" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="268" y="164" text-anchor="middle" dy="0.35em">#dev</text>
+      </a><a class="mini-graph-tag-node" href="/tags/ghostty/">
+        <title>View posts tagged ghostty</title>
+        <rect x="328" y="154" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="372" y="164" text-anchor="middle" dy="0.35em">#ghostty</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/07/cmux/">
+        <title>cmux</title>
+        <circle class="mini-graph-tag-post-node" cx="210" cy="212" r="4.5" />
+        <text class="mini-graph-tag-label" x="210" y="231" text-anchor="middle">cmux</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/03/ghostty-1.3.0-release/">
+        <title>Ghostty 1.3.0 release</title>
+        <circle class="mini-graph-tag-post-node" cx="430" cy="212" r="4.5" />
+        <text class="mini-graph-tag-label" x="430" y="231" text-anchor="middle">Ghostty 1.3.0 release</text>
+      </a><circle class="mini-graph-current" cx="320" cy="58" r="7" />
+    <text class="mini-graph-current-label" x="320" y="78" text-anchor="middle">Ghostty</text>
+  </svg><div class="mini-graph-list"><p class="mini-graph-list-header mini-graph-list-direct-header">Linked from</p>
+      <ul class="mini-graph-list-direct"><li><a href="https://perrotta.dev/2025/01/ghostty-find-popular-themes/">ghostty: find popular themes</a></li><li><a href="https://perrotta.dev/2025/07/ghostty-migrating-config-to-dotfiles/">Ghostty: migrating config to dotfiles</a></li></ul><p class="mini-graph-list-header mini-graph-list-direct-header">Links to</p>
+      <ul class="mini-graph-list-direct"><li><a href="https://perrotta.dev/2022/03/macos-terminal-app-gripes/">macOS terminal app gripes</a></li></ul><p class="mini-graph-list-header">Shared tags</p>
+      <ul class="mini-graph-list-tags"><li>
+            <a href="https://perrotta.dev/2026/07/cmux/">cmux</a>
+            <small>(<a href="/tags/dev/">dev</a>, <a href="/tags/ghostty/">ghostty</a>)</small>
+          </li><li>
+            <a href="https://perrotta.dev/2026/03/ghostty-1.3.0-release/">Ghostty 1.3.0 release</a>
+            <small>(<a href="/tags/dev/">dev</a>, <a href="/tags/ghostty/">ghostty</a>)</small>
+          </li></ul></div>
+</div><a class="u-url" href="https://perrotta.dev/2024/12/ghostty/" aria-hidden="true" style="display:none;"></a>
+<span class="p-author h-card" style="display:none;">
+  <a class="p-name u-url" href="https://perrotta.dev/" rel="author">Thiago Perrotta</a>
+</span>
+</article>
+  </main>
+  <hr>
+  <footer>
+    <span>
+      © 2013 - 2026 Thiago Perrotta ·
+a fork of <a href="https://github.com/janraasch/hugo-bearblog/">hugo ʕ•ᴥ•ʔ bear</a> · <a href="/colophon">colophon</a> · <a href="/contact">contact</a> · <a href="https://perrotta.dev/index.xml">rss</a> · <a href="https://uptime.perrotta.dev/status/indianapolis">status</a>
+    </span>
+
+    <div class="badge-wrapper">
+      <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License">
+        <img src="https://perrotta.dev/vendor/cc-by-nc-sa-4.0-88x31.webp" width="88" height="31" alt="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License" loading="lazy">
+      </a>
+      <a target="_blank" href="https://indieweb.org/" title="IndieWebCamp">
+        <img src="https://perrotta.dev/vendor/indieweb88x31-flat.webp" width="88" height="31" alt="IndieWebCamp" loading="lazy">
+      </a>
+      <a target="_blank" href="https://512kb.club" title="512kb.club badge">
+        <img src="https://perrotta.dev/vendor/green-team.webp" width="88" height="31" alt="a proud member of the green team of 512KB club" loading="lazy">
+      </a>
+      <a target="_blank" href="https://powrss.com/" title="powRSS">
+        <img src="https://perrotta.dev/vendor/powrss-88-31.webp" width="88" height="31" alt="powRSS" loading="lazy">
+      </a>
+      <a target="_blank" href="https://www.vim.org/" title="Vim text editor">
+        <img src="https://perrotta.dev/vendor/vim.webp" width="88" height="31" alt="Vim text editor" loading="lazy">
+      </a>
+      <a target="_blank" href="https://edleeman.co.uk/cookie-zero/" title="Cookie Zero">
+        <img src="https://perrotta.dev/vendor/cookiezero.webp" width="88" height="31" alt="Cookie Zero" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/nu/?doc=https://perrotta.dev/" title="Valid HTML5">
+        <img src="https://perrotta.dev/vendor/html5-validator-badge.webp" width="88" height="31" alt="Valid HTML5" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/feed/check.cgi?url=https://perrotta.dev/index.xml" title="Valid RSS feed">
+        <img src="https://perrotta.dev/vendor/valid-rss-rogers.webp" width="88" height="31" alt="Valid RSS feed" loading="lazy">
+      </a>
+    </div>
+  </footer><dialog id="search-modal" class="search-modal" aria-label="Search" closedby="any">
+  <div class="search-modal-header">
+    <input type="text" id="search-modal-input" placeholder="Search posts... (use * as wildcard)" autocomplete="off">
+    <kbd class="search-modal-kbd">ESC</kbd>
+    <form class="search-modal-close-form" method="dialog">
+      <button class="search-modal-close" type="submit" aria-label="Close search" title="Close search">×</button>
+    </form>
+  </div>
+  <label class="search-content-toggle search-modal-content-toggle">
+    <input type="checkbox" id="search-modal-content-toggle">
+    Search post content
+  </label>
+  <div id="search-modal-info" class="search-info"></div>
+  <div id="search-modal-results" class="search-modal-results"></div>
+</dialog>
+<script type="module">
+  import { SearchIndex } from '\/js\/search.min.338ef3fdd4dadfd658d4ba5ea17bb4aa974582e63b2b9f44d9f1a2db6b2cd576.js';
+
+  const modal = document.getElementById('search-modal');
+  const modalInput = document.getElementById('search-modal-input');
+  const modalResults = document.getElementById('search-modal-results');
+  const modalInfo = document.getElementById('search-modal-info');
+  const contentSearch = document.getElementById('search-modal-content-toggle');
+  const lang = 'en' || 'en';
+  const langPath = lang === 'en' ? '' : '/' + lang;
+  const search = new SearchIndex(langPath);
+
+  const debounce = (fn, delay) => {
+    let timeout;
+    return (...args) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn(...args), delay);
+    };
+  };
+
+  const escapeHtml = (text) => {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  };
+
+  const highlightMatch = (text, query) => {
+    if (!text) return '';
+    const escaped = escapeHtml(text);
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    return terms.reduce((result, term) => {
+      const pattern = term.includes('*')
+        ? term.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^\\s]*')
+        : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return result.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+    }, escaped);
+  };
+
+  const loadSearchIndex = () => {
+    if (search.posts !== null) return Promise.resolve(search.posts);
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    return search.loadPosts()
+      .then(posts => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = '';
+        return posts;
+      })
+      .catch(err => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Search index load error:', err);
+      });
+  };
+
+  const performSearch = (query) => {
+    if (!search.posts) return;
+
+    const q = query.toLowerCase().trim();
+    if (q.length === 0) {
+      modalResults.innerHTML = '';
+      modalInfo.textContent = '';
+      return;
+    }
+
+    const results = search.search(q, search.posts, contentSearch.checked);
+    if (results.length === 0) {
+      modalInfo.textContent = 'No results found';
+      modalResults.innerHTML = '';
+      return;
+    }
+
+    modalInfo.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`;
+    modalResults.innerHTML = results.slice(0, 20).map(({ post }, i) => {
+      const tags = (post.tags ?? [])
+        .map(t => `<span class="search-tag">#${escapeHtml(t)}</span>`)
+        .join(' ');
+
+      return `
+        <a href="${escapeHtml(post.url)}" class="search-modal-result${i === 0 ? ' active' : ''}" data-index="${i}">
+          <span class="search-modal-result-title">${highlightMatch(post.title, query)}</span>
+          <span class="search-modal-result-meta">
+            <span class="search-result-date">${escapeHtml(post.date)}</span>
+            ${tags ? ` · ${tags}` : ''}
+          </span>
+        </a>
+      `;
+    }).join('');
+  };
+
+  let activeIndex = 0;
+
+  const updateActive = (newIndex) => {
+    const items = modalResults.querySelectorAll('.search-modal-result');
+    if (items.length === 0) return;
+    activeIndex = Math.max(0, Math.min(newIndex, items.length - 1));
+    items.forEach((item, i) => item.classList.toggle('active', i === activeIndex));
+    items[activeIndex].scrollIntoView({ block: 'nearest' });
+  };
+
+  const openModal = () => {
+    if (modal.open) return;
+    modal.showModal();
+    modalInput.focus();
+    loadSearchIndex().then(() => {
+      if (modalInput.value) performSearch(modalInput.value);
+    });
+  };
+
+  modal.addEventListener('close', () => {
+    modalInput.value = '';
+    modalResults.innerHTML = '';
+    modalInfo.textContent = '';
+    activeIndex = 0;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    }
+  });
+
+  modalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActive(activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      const items = modalResults.querySelectorAll('.search-modal-result');
+      if (items[activeIndex]) items[activeIndex].click();
+    }
+  });
+
+  const searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) searchToggle.addEventListener('click', openModal);
+
+  modalInput.addEventListener('input', debounce((e) => {
+    activeIndex = 0;
+    performSearch(e.target.value);
+  }, 150));
+  contentSearch.addEventListener('change', () => {
+    activeIndex = 0;
+    if (!contentSearch.checked) {
+      performSearch(modalInput.value);
+      return;
+    }
+
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    search.loadContent()
+      .then(() => {
+        modalInfo.classList.remove('loading');
+        performSearch(modalInput.value);
+      })
+      .catch(err => {
+        contentSearch.checked = false;
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Content search index load error:', err);
+      });
+  });
+</script>
+
+  <script src="/js/main.min.d1e6b4e53eeda413a2eb7b2ec1ef740096d0229c3fc3d75be675915a3cc7f86e.js" defer></script>
+</body>
+
+</html>

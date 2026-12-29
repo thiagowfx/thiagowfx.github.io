@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en-us" id="root-html">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)">
+  <title class="title">Terraforming a Linode: hello world | ¬ just serendipity 🍀</title><meta name="title" content="Terraforming a Linode: hello world">
+<meta name="description" content="I host my own Miniflux instance, which happens to be my favorite RSS reader. Currently it is hosted on Linode (Akamai Cloud) running Alpine Linux.
+My current …">
+<meta name="keywords" content="alpine-linux,bestof,dev,terraform,"><meta property="og:url" content="https://perrotta.dev/2024/01/terraforming-a-linode-hello-world/">
+	<meta property="og:site_name" content="¬ just serendipity 🍀">
+	<meta property="og:title" content="Terraforming a Linode: hello world">
+	<meta property="og:description" content="I host my own Miniflux instance, which happens to be my favorite RSS reader. Currently it is hosted on Linode (Akamai Cloud) running Alpine Linux.
+My current setup was performed manually. I was thinking that, for fun, it would be cool to fully automate it under the principles of IaC.
+The current setup does not use any containers. I had proudly made it as KISS as possible at the time:
+Linode is a very beginner-friendly (and cheap) VPS Alpine Linux is a first-class citizen on Linode There’s an apk package for miniflux There’s an OpenRC1 script for miniflux (so that it can be controlled via service) For the first part of this automation we will look into provisioning a Linode with an Alpine Linux installation. In order to do so we will use HashiCorp Terraform.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2024-01-23T23:27:04-03:00">
+		<meta property="article:modified_time" content="2026-01-03T19:26:40-03:00">
+		<meta property="article:tag" content="Alpine-Linux">
+		<meta property="article:tag" content="Bestof">
+		<meta property="article:tag" content="Dev">
+		<meta property="article:tag" content="Terraform">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Terraforming a Linode: hello world">
+	<meta name="twitter:description" content="I host my own Miniflux instance, which happens to be my favorite RSS reader. Currently it is hosted on Linode (Akamai Cloud) running Alpine Linux.
+My current setup was performed manually. I was thinking that, for fun, it would be cool to fully automate it under the principles of IaC.
+The current setup does not use any containers. I had proudly made it as KISS as possible at the time:
+Linode is a very beginner-friendly (and cheap) VPS Alpine Linux is a first-class citizen on Linode There’s an apk package for miniflux There’s an OpenRC1 script for miniflux (so that it can be controlled via service) For the first part of this automation we will look into provisioning a Linode with an Alpine Linux installation. In order to do so we will use HashiCorp Terraform.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Terraforming a Linode: hello world",
+      "description": "I host my own Miniflux instance, which happens to be my favorite RSS reader. Currently it is hosted on Linode (Akamai Cloud) running Alpine Linux.\nMy current …",
+      "url": "https://perrotta.dev/2024/01/terraforming-a-linode-hello-world/",
+      "datePublished": "2024-01-23T23:27:04-03:00",
+      "dateModified": "2026-01-03T19:26:40-03:00",
+      "author": {"@type":"Person","name":"Thiago Perrotta","url":"https://perrotta.dev/"},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://perrotta.dev/2024/01/terraforming-a-linode-hello-world/"
+      },"keywords": ["alpine-linux","bestof","dev","terraform"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [{"@type":"ListItem","item":"https://perrotta.dev","name":"Home","position":1},{"@type":"ListItem","item":"https://perrotta.dev/posts/","name":"Posts","position":2},{"@type":"ListItem","name":"Terraforming a Linode: hello world","position":3}]
+    }
+  ]
+}
+</script><meta name="referrer" content="no-referrer-when-downgrade">
+  <link rel="icon" href="https://perrotta.dev/favicon.ico"><link rel="canonical" href="https://perrotta.dev/2024/01/terraforming-a-linode-hello-world/"><link rel="alternate" type="text/markdown" href="https://perrotta.dev/2024/01/terraforming-a-linode-hello-world/index.md" title="Terraforming a Linode: hello world"><link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="CC BY-NC-SA 4.0">
+  <link rel="author" href="https://perrotta.dev/" title="Thiago Perrotta"><link rel="stylesheet" href="/css/site.min.0f0ea1a10d0fe393b36da7477583034ec06f2e7e86c713218bff6f6911a77cbc.css">
+
+  <link rel="apple-touch-icon" href="https://perrotta.dev/apple-touch-icon.webp">
+</head>
+
+<body>
+  <div class="h-card" style="display:none;">
+    <a class="p-name u-url" href="https://perrotta.dev/">Thiago Perrotta</a>
+    <span class="p-nickname">thiagowfx</span><a class="u-email" href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;">&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;</a>
+    <img class="u-photo" src="https://perrotta.dev/thiagowfx.webp" alt="Thiago Perrotta">
+  </div>
+  <header>
+    <div class="header-top">
+      <a href="/" class="title" aria-label="not just serendipity">
+        <img src='https://perrotta.dev/thiagowfx.webp' alt="thiagowfx's avatar" width="32" height="32" fetchpriority="high">
+        <h1 class="title">¬ just serendipity 🍀<span class="visually-hidden"> (not just serendipity)</span></h1>
+      </a>
+      <div class="header-buttons">
+
+         <button id="search-toggle" aria-label="Search" title="Search (Ctrl/Cmd+K)">
+           <span id="search-toggle-icon">🔍</span>
+         </button>
+         <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+           <span id="theme-toggle-icon">☀️</span>
+         </button>
+       </div>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="/tags/bestof/">
+        <span class="nav-text">★</span>
+      </a>
+      <a href="/tags/bloggify/">
+        <span class="nav-text">🤖</span>
+      </a>
+      <a href="/posts/">
+        <span class="nav-text">Blog</span>
+      </a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-trigger" popovertarget="nav-dropdown-menu">
+          <span class="nav-text">More</span>
+          <span class="nav-dropdown-arrow">▼</span>
+        </button>
+        <div id="nav-dropdown-menu" class="nav-dropdown-menu" popover>
+          <a href="/search/" class="nav-dropdown-item">🔍 Search</a>
+          <a href="/blogroll/" class="nav-dropdown-item">📰 Blogroll</a>
+          <a href="/tags/" class="nav-dropdown-item">🏷️ Tags</a>
+          <a href="/categories/" class="nav-dropdown-item">📂 Categories</a>
+          <a href="/calendar/" class="nav-dropdown-item">📅 Calendar</a>
+          <a href="/graph/" class="nav-dropdown-item">🕸️ Graph</a>
+          <a href="/random/" class="nav-dropdown-item">🎲 Random</a>
+          <a href="/books/" class="nav-dropdown-item">📚 Books</a>
+          <a href="/tv-shows/" class="nav-dropdown-item">📺 TV Shows</a>
+          <a href="/projects/" class="nav-dropdown-item">🛠️ Projects</a>
+          <a href="/pomodoro/" class="nav-dropdown-item">🍅 Pomodoro</a>
+          <a href="/radio/" class="nav-dropdown-item">📻 Radio</a>
+          <a href="/cursed-knowledge/" class="nav-dropdown-item">👻 Cursed Knowledge</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+<script>
+  document.addEventListener('keydown', function(event) {
+    if (event.target.closest('input:not([type="hidden"]), textarea, [contenteditable="true"]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'j' || event.key === 'ArrowLeft') {
+      const prev = document.querySelector('[data-nav="prev"]');
+      if (prev && prev.href) window.location.href = prev.href;
+    } else if (event.key === 'k' || event.key === 'ArrowRight') {
+      const next = document.querySelector('[data-nav="next"]');
+      if (next && next.href) window.location.href = next.href;
+    }
+  });
+</script>
+<a href="https://perrotta.dev/2024/01/the-fundamental-right-to-paste/" data-nav="prev" hidden></a>
+<a href="https://perrotta.dev/2024/01/google-chrome-for-testing-reliable-downloads-for-browser-automation/" data-nav="next" hidden></a>
+<article class="h-entry">
+<div class="article-header">
+  <h2>
+    <span>★</span>
+    <span class="p-name">Terraforming a Linode: hello world</span>
+  </h2>
+  <div class="article-header-actions">
+      <button class="copy-markdown-btn" type="button" data-copy-markdown="/2024/01/terraforming-a-linode-hello-world/index.md" data-copy-source="https://perrotta.dev/2024/01/terraforming-a-linode-hello-world/" aria-label="Copy as Markdown" title="Copy as Markdown (Ctrl/Cmd/Alt-click to view source)">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <a class="view-markdown-link" href="/2024/01/terraforming-a-linode-hello-world/index.md" aria-label="View as Markdown" title="View as Markdown">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></svg>
+      </a>
+    <button id="fullscreen-btn" class="fullscreen-btn" aria-label="Toggle fullscreen mode" title="Toggle fullscreen mode (f)">
+      <span id="fullscreen-icon">⛶</span>
+    </button>
+  </div>
+</div>
+<p>
+  
+  <span class="pubdate-single">
+    <time class="dt-published" datetime='2024-01-23T23:27:04-03:00'>
+      23 Jan, 2024
+    </time>
+     • 902 words   • 5 min 
+    
+    • updated <time datetime='2026-01-03'>03 Jan, 2026</time>
+    
+  </span>
+  
+</p>
+    <div class="old-entry-warning" role="note">
+      ⚠️ This post is over one year old. It may no longer be up to date or relevant. Opinions may have changed.
+    </div><div class="e-content"> <p>I host my own <a href="https://miniflux.app/">Miniflux</a> instance, which happens to be
+my favorite RSS reader. Currently it is hosted on Linode (Akamai Cloud)
+running <a href="https://www.alpinelinux.org/">Alpine Linux</a>.</p>
+<p>My current setup was performed manually. I was thinking that, for fun, it would
+be cool to fully automate it under the principles of
+<a href="https://en.wikipedia.org/wiki/Infrastructure_as_code">IaC</a>.</p>
+<p>The current setup does not use any containers. I had proudly made it as KISS as
+possible at the time:</p>
+<ol>
+<li>Linode is a very beginner-friendly (and cheap) VPS</li>
+<li>Alpine Linux is a first-class citizen on Linode</li>
+<li>There&rsquo;s an <code>apk</code> <a href="https://pkgs.alpinelinux.org/packages?name=miniflux">package</a> for <code>miniflux</code></li>
+<li>There&rsquo;s an OpenRC<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup> script for <code>miniflux</code> (so that it can be controlled via <code>service</code>)</li>
+</ol>
+<p>For the first part of this automation we will look into provisioning a Linode
+with an Alpine Linux installation. In order to do so we will use HashiCorp
+<a href="https://www.terraform.io/">Terraform</a>.</p>
+<h2 id="requirements">
+  Requirements
+  <a class="heading-anchor" href="#requirements" aria-label="Link to this section">#</a>
+</h2>
+<ul>
+<li>Provision a new Linode</li>
+<li>Deploy it in Europe</li>
+<li>Use the smallest shape (a so-called <a href="https://www.linode.com/community/questions/211/what-is-a-nanode">Nanode</a>)</li>
+<li>Run Alpine Linux</li>
+<li>Set it up with my <a href="https://github.com/thiagowfx.keys">public ssh key</a>, which is hosted on Github</li>
+</ul>
+<h2 id="terraform-setup">
+  Terraform setup
+  <a class="heading-anchor" href="#terraform-setup" aria-label="Link to this section">#</a>
+</h2>
+<ul>
+<li>Install a provider for Linode: <a href="https://registry.terraform.io/providers/linode/linode/latest/docs">https://registry.terraform.io/providers/linode/linode/latest/docs</a></li>
+</ul>
+<p>Scaffold it like this, in a <code>main.tf</code> file:</p>
+<div class="codeblock" data-lang="terraform">
+   <div class="codeblock-header">
+     <span class="codeblock-language">terraform</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-terraform" data-lang="terraform"><span class="line"><span class="cl"><span class="nx">terraform</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">required_providers</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">linode</span> <span class="o">=</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">      <span class="nx">source</span> <span class="o">=</span> <span class="s2">&#34;linode/linode&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div>
+</div>
+<p>Then run:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% terraform init</span></span></code></pre></div>
+</div>
+<ul>
+<li>Generate a Linode API token</li>
+</ul>
+<p>Go to <a href="https://cloud.linode.com/profile/tokens">https://cloud.linode.com/profile/tokens</a>, create a new token called
+<code>terraform</code>. with the &ldquo;Linodes&rdquo; scope set to &ldquo;Read/Write&rdquo;.</p>
+<ul>
+<li>Append this API token to <code>main.tf</code>:</li>
+</ul>
+<div class="codeblock" data-lang="terraform">
+   <div class="codeblock-header">
+     <span class="codeblock-language">terraform</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-terraform" data-lang="terraform"><span class="line"><span class="cl"><span class="kr">provider</span> <span class="s2">&#34;linode&#34;</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">token</span> <span class="o">=</span> <span class="s2">&#34;&lt;your token here&gt;&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div>
+</div>
+<ul>
+<li>Add a
+<a href="https://registry.terraform.io/providers/linode/linode/latest/docs/resources/instance"><code>linode_instance</code></a>
+with the appropriate fields set according to the documentation:</li>
+</ul>
+<div class="codeblock" data-lang="terraform">
+   <div class="codeblock-header">
+     <span class="codeblock-language">terraform</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-terraform" data-lang="terraform"><span class="line"><span class="cl"><span class="kr">resource</span> <span class="s2">&#34;linode_instance&#34;</span> <span class="s2">&#34;coruscant&#34;</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">label</span>  <span class="o">=</span> <span class="s2">&#34;coruscant&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">image</span>  <span class="o">=</span> <span class="s2">&#34;linode/alpine3.19&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">region</span> <span class="o">=</span> <span class="s2">&#34;eu-central&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">type</span>   <span class="o">=</span> <span class="s2">&#34;g6-nanode-1&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">authorized_keys</span>  <span class="o">=</span> <span class="p">[</span><span class="s2">&#34;&lt;your ssh public key here&gt;&#34;</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">backups_enabled</span>  <span class="o">=</span> <span class="s2">&#34;false&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">watchdog_enabled</span> <span class="o">=</span> <span class="s2">&#34;true&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">booted</span>           <span class="o">=</span> <span class="s2">&#34;true&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div>
+</div>
+<p>Then run:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% terraform plan</span></span></code></pre></div>
+</div>
+<p>&ldquo;Plan&rdquo; is basically a dry-run. Terraform will output what it intends to do, but nothing will be done yet.</p>
+<ul>
+<li>Analyze the output and double check that it looks correct.</li>
+</ul>
+<p>To actually perform the provisioning, run:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% terraform apply</span></span></code></pre></div>
+</div>
+<p>Then confirm the prompt.</p>
+<p>Within a few seconds (or maybe minutes), you should see your new Linode in the
+<a href="https://cloud.linode.com/">Linode Console</a>.</p>
+<p>We can test our deployment by ssh&rsquo;ing to our new machine:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% ssh root@&lt;public IP address&gt; -i ~/.ssh/my_ssh_key
+</span></span><span class="line"><span class="cl">Welcome to Alpine!
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">The Alpine Wiki contains a large amount of how-to guides and general
+</span></span><span class="line"><span class="cl">information about administrating Alpine systems.
+</span></span><span class="line"><span class="cl">See &lt;https://wiki.alpinelinux.org/&gt;.
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">You can setup the system with the command: setup-alpine
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">You may change this message by editing /etc/motd.</span></span></code></pre></div>
+</div>
+<p>Let&rsquo;s take a pause to appreciate how lightweight it is:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">localhost:~# df -h
+</span></span><span class="line"><span class="cl">Filesystem                Size      Used Available Use% Mounted on
+</span></span><span class="line"><span class="cl">devtmpfs                 10.0M         <span class="m">0</span>     10.0M   0% /dev
+</span></span><span class="line"><span class="cl">shm                     487.8M         <span class="m">0</span>    487.8M   0% /dev/shm
+</span></span><span class="line"><span class="cl">/dev/sda                 24.1G    238.1M     22.6G   1% /
+</span></span><span class="line"><span class="cl">tmpfs                   195.1M    268.0K    194.8M   0% /run</span></span></code></pre></div>
+</div>
+<p>Only 238 MiB!</p>
+<p>To deprovision it, run:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% terraform plan -destroy</span></span></code></pre></div>
+</div>
+<p>If everything looks correct, run:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% terraform destroy</span></span></code></pre></div>
+</div>
+<p><strong>Warning</strong>: It turns out the &ldquo;Linodes&rdquo; scope was not enough to do the
+deprovisioning. I needed to create a new scope, with more permissions, in order
+to do so.</p>
+<p>As you can see, terraform makes it very trivial to deprovision systems.</p>
+<p><strong>Bonus points</strong>: run <code>terraform fmt</code> to format your file. Never go <a href="https://www.youtube.com/watch?v=-CmadmM5cOk">out of
+style</a>.</p>
+<p><strong>Tip</strong>: At any point you can run <code>terraform validate</code> to verify your <code>main.tf</code>
+file is syntactically correct.</p>
+<p>Two things could be improved in the previous setup:</p>
+<ul>
+<li>We could use <code>authorized_users</code> to pass in our linode username. If we add an
+SSH key to our linode account, then that key would be automatically deployed
+to the system, thereby removing the need to specify <code>authorized_keys</code>.</li>
+<li>Alternatively, we could fetch our key from an URL endpoint with the use of
+the <code>hashicorp/http</code> provider, like so:</li>
+</ul>
+<div class="codeblock" data-lang="terraform">
+   <div class="codeblock-header">
+     <span class="codeblock-language">terraform</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-terraform" data-lang="terraform"><span class="line"><span class="cl"><span class="nx">terraform</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">required_providers</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">http</span> <span class="o">=</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">      <span class="nx">source</span> <span class="o">=</span> <span class="s2">&#34;hashicorp/http&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kr">data</span> <span class="s2">&#34;http&#34;</span> <span class="s2">&#34;thiagowfx_ssh_keys&#34;</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">url</span> <span class="o">=</span> <span class="s2">&#34;https://github.com/thiagowfx.keys&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kr">resource</span> <span class="s2">&#34;linode_instance&#34;</span> <span class="s2">&#34;coruscant&#34;</span> <span class="p">{</span><span class="c1">
+</span></span></span><span class="line"><span class="cl"><span class="c1">  # ...
+</span></span></span><span class="line"><span class="cl">  <span class="nx">authorized_keys</span>  <span class="o">=</span><span class="nb"> compact</span><span class="p">([</span><span class="k">for</span> <span class="nx">line</span> <span class="k">in</span> <span class="nb">split</span><span class="p">(</span><span class="s2">&#34;</span><span class="err">\</span><span class="s2">n&#34;</span><span class="p">,</span> <span class="nb">data</span><span class="p">.</span><span class="nx">http</span><span class="p">.</span><span class="nx">thiagowfx_ssh_keys</span><span class="p">.</span><span class="nx">response_body</span><span class="p">)</span> <span class="o">:</span> <span class="nb">chomp</span><span class="p">(</span><span class="nx">line</span><span class="p">)])</span><span class="c1">
+</span></span></span><span class="line"><span class="cl"><span class="c1">  # ...
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div>
+</div>
+<p>The &ldquo;list comprehension&rdquo; above does line splitting magic to convert them to a
+list of string, and the <code>compact</code> removes the empty new line at the end.</p>
+<p>We could improve the example above even further.</p>
+<p>For starters, let&rsquo;s parameterize out the username to a variable:</p>
+<div class="codeblock" data-lang="terraform">
+   <div class="codeblock-header">
+     <span class="codeblock-language">terraform</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-terraform" data-lang="terraform"><span class="line"><span class="cl"><span class="kr">variable</span> <span class="s2">&#34;github_username&#34;</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">type</span>    <span class="o">=</span> <span class="nx">string</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">default</span> <span class="o">=</span> <span class="s2">&#34;thiagowfx&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kr">data</span> <span class="s2">&#34;http&#34;</span> <span class="s2">&#34;user_ssh_keys&#34;</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">url</span> <span class="o">=</span> <span class="s2">&#34;https://github.com/</span><span class="si">${</span><span class="nb">var</span><span class="p">.</span><span class="nx">github_username</span><span class="si">}</span><span class="s2">.keys&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kr">resource</span> <span class="s2">&#34;linode_instance&#34;</span> <span class="s2">&#34;coruscant&#34;</span> <span class="p">{</span><span class="c1">
+</span></span></span><span class="line"><span class="cl"><span class="c1">  # ...
+</span></span></span><span class="line"><span class="cl">  <span class="nx">authorized_keys</span>  <span class="o">=</span><span class="nb"> compact</span><span class="p">([</span><span class="k">for</span> <span class="nx">line</span> <span class="k">in</span> <span class="nb">split</span><span class="p">(</span><span class="s2">&#34;</span><span class="err">\</span><span class="s2">n&#34;</span><span class="p">,</span> <span class="nb">data</span><span class="p">.</span><span class="nx">http</span><span class="p">.</span><span class="nx">user_ssh_keys</span><span class="p">.</span><span class="nx">response_body</span><span class="p">)</span> <span class="o">:</span> <span class="nb">chomp</span><span class="p">(</span><span class="nx">line</span><span class="p">)])</span><span class="c1">
+</span></span></span><span class="line"><span class="cl"><span class="c1">  # ...
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div>
+</div>
+<p>We could then easily supply another username with <code>-var</code>:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">% terraform plan -var <span class="nv">github_username</span><span class="o">=</span>torvalds</span></span></code></pre></div>
+</div>
+<p>Note that the above example leverages <a href="https://developer.hashicorp.com/terraform/language/expressions/strings">string interpolation</a>.</p>
+<p>We could also extract the SSH keys list to its own &ldquo;variable&rdquo; (<a href="https://developer.hashicorp.com/terraform/language/values/locals">locals</a>):</p>
+<div class="codeblock" data-lang="terraform">
+   <div class="codeblock-header">
+     <span class="codeblock-language">terraform</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-terraform" data-lang="terraform"><span class="line"><span class="cl"><span class="nx">locals</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">ssh_keys</span> <span class="o">=</span><span class="nb"> compact</span><span class="p">([</span><span class="k">for</span> <span class="nx">line</span> <span class="k">in</span> <span class="nb">split</span><span class="p">(</span><span class="s2">&#34;</span><span class="err">\</span><span class="s2">n&#34;</span><span class="p">,</span> <span class="nb">data</span><span class="p">.</span><span class="nx">http</span><span class="p">.</span><span class="nx">user_ssh_keys</span><span class="p">.</span><span class="nx">response_body</span><span class="p">)</span> <span class="o">:</span> <span class="nb">chomp</span><span class="p">(</span><span class="nx">line</span><span class="p">)])</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kr">resource</span> <span class="s2">&#34;linode_instance&#34;</span> <span class="s2">&#34;coruscant&#34;</span> <span class="p">{</span><span class="c1">
+</span></span></span><span class="line"><span class="cl"><span class="c1">  # ...
+</span></span></span><span class="line"><span class="cl">  <span class="nx">authorized_keys</span>  <span class="o">=</span> <span class="nx">local</span><span class="p">.</span><span class="nx">ssh_keys</span><span class="c1">
+</span></span></span><span class="line"><span class="cl"><span class="c1">  # ...
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div>
+</div>
+<p>A more robust (and stable) way to query the key though is through the Github API:</p>
+<div class="codeblock" data-lang="terraform">
+   <div class="codeblock-header">
+     <span class="codeblock-language">terraform</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-terraform" data-lang="terraform"><span class="line"><span class="cl"><span class="kr">data</span> <span class="s2">&#34;http&#34;</span> <span class="s2">&#34;github_keys&#34;</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">url</span> <span class="o">=</span> <span class="s2">&#34;https://api.github.com/users/</span><span class="si">${</span><span class="nb">var</span><span class="p">.</span><span class="nx">github_username</span><span class="si">}</span><span class="s2">/keys&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nx">locals</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nx">ssh_keys</span> <span class="o">=</span><span class="nb"> jsondecode</span><span class="p">(</span><span class="nb">data</span><span class="p">.</span><span class="nx">http</span><span class="p">.</span><span class="nx">github_keys</span><span class="p">.</span><span class="nx">response_body</span><span class="p">)[</span><span class="o">*</span><span class="p">].</span><span class="nx">key</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div>
+</div>
+<p>Note that a typical response body looks like the following:</p>
+<div class="codeblock" data-lang="json">
+   <div class="codeblock-header">
+     <span class="codeblock-language">json</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="cl"><span class="p">[</span>
+</span></span><span class="line"><span class="cl">  <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nt">&#34;id&#34;</span><span class="p">:</span> <span class="s2">&#34;&lt;id&gt;&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="nt">&#34;key&#34;</span><span class="p">:</span> <span class="s2">&#34;&lt;ssh key&gt;&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">]</span></span></span></code></pre></div>
+</div>
+<p>API endpoint documentation:
+<a href="https://docs.github.com/en/rest/users/keys?apiVersion=2022-11-28#list-public-keys-for-a-user">https://docs.github.com/en/rest/users/keys?apiVersion=2022-11-28#list-public-keys-for-a-user</a></p>
+<p>If we use <code>output</code> instead of <code>locals</code>, then we can debug (inspect) it with
+<code>terraform output</code>.</p>
+<p>And that&rsquo;s it for today! In a future post, we will continue from here by using
+<a href="https://www.ansible.com/">Ansible</a> to install and set up Miniflux in our new
+Linode. <span class="post-end-mark">∎</span></p>
+<div class="footnotes" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn:1">
+<p>Alpine Linux does not use <code>systemd</code>.&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+</ol>
+</div>
+ </div><div class="post-footer-meta">
+<p style="text-align: center; margin: 2em 0 1em;">— § —</p>
+<div style="display: flex; justify-content: space-between">
+  
+  <p style="margin: 0;">
+    Reply via
+    <a
+      href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;?subject=Reply to: Terraforming a Linode: hello world"
+      >email</a
+    >
+  </p>
+  
+  
+  <p style="margin: 0;"><a href="https://perrotta.dev/tags/alpine-linux/">#alpine-linux</a> <a href="https://perrotta.dev/tags/bestof/">#bestof</a> <a href="https://perrotta.dev/tags/dev/">#dev</a> <a href="https://perrotta.dev/tags/terraform/">#terraform</a>
+  </p>
+  
+</div>
+</div><div class="related-posts" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem; margin-top: 1.5rem;"><h4 id="related-posts" style="margin-top: 0;">Related Posts</h4>
+  <section style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;"><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2024/02/integrating-terraform-with-ansible/">Integrating terraform with ansible</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">This post is a follow-up of Terraforming a Linode: hello world.
+In a future post, we will continue from here by using Ansible to install and set up …</p><small style="color: var(--color-gray);">Feb 01, 2024</small>
+    </article><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2025/05/winterbreak-hello-world/">WinterBreak: hello world</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">I decided to jailbreak my Kindle on January 1st this year, once I got aware of the WinterBreak1 exploit, via the excellent MobileRead forums:
+I am …</p><small style="color: var(--color-gray);">May 17, 2025</small>
+    </article></section><p class="previously" style="margin-bottom: 0; margin-top: 0.5rem;"><a href="https://perrotta.dev/2022/01/alpine-linux-new-apkbuild-workflow/" title="Alpine Linux: New APKBUILD Workflow">Previously</a>, <a href="https://perrotta.dev/2022/01/alpine-linux-on-raspberry-pi-diskless-mode-with-persistent-storage/" title="Alpine Linux on Raspberry Pi: Diskless Mode with persistent storage">previously</a>, <a href="https://perrotta.dev/2022/01/my-first-apkbuild/" title="My First APKBUILD">previously</a>, <a href="https://perrotta.dev/2022/01/alpine-linux-apk-command-not-found-hook/" title="Alpine Linux: apk command not found hook">previously</a>, <a href="https://perrotta.dev/2024/01/synchronized-in-python/" title="Synchronized in Python">previously</a>.
+  </p></div><div class="backlinks" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem 1.5rem 1rem; margin-top: 1.5rem;">
+  <h4 id="backlinks" style="margin-top: 0; margin-bottom: 0.25rem;">Backlinks</h4>
+  <ul style="margin-bottom: 0;"><li>
+      <a href="https://perrotta.dev/2024/02/integrating-terraform-with-ansible/">Integrating terraform with ansible</a>
+      <small style="color: var(--color-gray);">(Feb 01, 2024)</small>
+    </li></ul>
+</div><div class="mini-graph">
+  <h4 id="connections"><a href="/graph/">Connections</a></h4>
+  <svg
+    viewBox="0 0 640 232"
+    role="img"
+    aria-label="Posts with direct links or shared tags"
+    preserveAspectRatio="xMidYMid meet"
+    paint-order="stroke">
+    <defs>
+      <marker
+        id="mini-graph-arrow"
+        viewBox="0 0 10 10"
+        refX="5"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto">
+        <path d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs><path class="mini-graph-direct-edge" marker-mid="url(#mini-graph-arrow)" d="M261,50 L324.5,50 L388,50" /><path class="mini-graph-tag-edge" d="M400,59 L296,137" /><path class="mini-graph-tag-edge" d="M296,159 L290,189" /><path class="mini-graph-tag-edge" d="M296,159 L510,189" /><path class="mini-graph-tag-edge" d="M400,59 L400,137" /><path class="mini-graph-tag-edge" d="M400,159 L290,189" /><path class="mini-graph-tag-edge" d="M400,159 L510,189" /><path class="mini-graph-tag-edge" d="M400,59 L504,137" /><path class="mini-graph-tag-edge" d="M504,159 L290,189" /><path class="mini-graph-tag-edge" d="M504,159 L510,189" /><text class="mini-graph-header" x="242" y="14" text-anchor="end">Linked from</text><text class="mini-graph-header mini-graph-tag-header" x="400" y="114" text-anchor="middle">Shared tags</text><a class="mini-graph-direct" href="https://perrotta.dev/2024/02/integrating-terraform-with-ansible/">
+        <title>Integrating terraform with ansible</title>
+        <circle class="mini-graph-direct-node" cx="252" cy="50" r="5.5" />
+        <text class="mini-graph-direct-label" x="242" y="50" text-anchor="end" dy="0.35em">Integrating terraform with…</text>
+      </a><a class="mini-graph-tag-node" href="/tags/alpine-linux/">
+        <title>View posts tagged alpine-linux</title>
+        <rect x="252" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="296" y="148" text-anchor="middle" dy="0.35em">#alpine-linux</text>
+      </a><a class="mini-graph-tag-node" href="/tags/bestof/">
+        <title>View posts tagged bestof</title>
+        <rect x="356" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="400" y="148" text-anchor="middle" dy="0.35em">#bestof</text>
+      </a><a class="mini-graph-tag-node" href="/tags/dev/">
+        <title>View posts tagged dev</title>
+        <rect x="460" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="504" y="148" text-anchor="middle" dy="0.35em">#dev</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/02/new-apkbuild-llm-edition/">
+        <title>New APKBUILD: LLM edition</title>
+        <circle class="mini-graph-tag-post-node" cx="290" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="290" y="215" text-anchor="middle">New APKBUILD: LLM edition</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2025/12/.apk-new/">
+        <title>.apk-new</title>
+        <circle class="mini-graph-tag-post-node" cx="510" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="510" y="215" text-anchor="middle">.apk-new</text>
+      </a><circle class="mini-graph-current" cx="400" cy="50" r="7" />
+    <text class="mini-graph-current-label" x="400" y="70" text-anchor="middle">Terraforming a Linode: hello world</text>
+  </svg><div class="mini-graph-list"><p class="mini-graph-list-header mini-graph-list-direct-header">Linked from</p>
+      <ul class="mini-graph-list-direct"><li><a href="https://perrotta.dev/2024/02/integrating-terraform-with-ansible/">Integrating terraform with ansible</a></li></ul><p class="mini-graph-list-header">Shared tags</p>
+      <ul class="mini-graph-list-tags"><li>
+            <a href="https://perrotta.dev/2026/02/new-apkbuild-llm-edition/">New APKBUILD: LLM edition</a>
+            <small>(<a href="/tags/alpine-linux/">alpine-linux</a>, <a href="/tags/bestof/">bestof</a>, <a href="/tags/dev/">dev</a>)</small>
+          </li><li>
+            <a href="https://perrotta.dev/2025/12/.apk-new/">.apk-new</a>
+            <small>(<a href="/tags/alpine-linux/">alpine-linux</a>, <a href="/tags/bestof/">bestof</a>, <a href="/tags/dev/">dev</a>)</small>
+          </li></ul></div>
+</div><a class="u-url" href="https://perrotta.dev/2024/01/terraforming-a-linode-hello-world/" aria-hidden="true" style="display:none;"></a>
+<span class="p-author h-card" style="display:none;">
+  <a class="p-name u-url" href="https://perrotta.dev/" rel="author">Thiago Perrotta</a>
+</span>
+</article>
+  </main>
+  <hr>
+  <footer>
+    <span>
+      © 2013 - 2026 Thiago Perrotta ·
+a fork of <a href="https://github.com/janraasch/hugo-bearblog/">hugo ʕ•ᴥ•ʔ bear</a> · <a href="/colophon">colophon</a> · <a href="/contact">contact</a> · <a href="https://perrotta.dev/index.xml">rss</a> · <a href="https://uptime.perrotta.dev/status/indianapolis">status</a>
+    </span>
+
+    <div class="badge-wrapper">
+      <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License">
+        <img src="https://perrotta.dev/vendor/cc-by-nc-sa-4.0-88x31.webp" width="88" height="31" alt="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License" loading="lazy">
+      </a>
+      <a target="_blank" href="https://indieweb.org/" title="IndieWebCamp">
+        <img src="https://perrotta.dev/vendor/indieweb88x31-flat.webp" width="88" height="31" alt="IndieWebCamp" loading="lazy">
+      </a>
+      <a target="_blank" href="https://512kb.club" title="512kb.club badge">
+        <img src="https://perrotta.dev/vendor/green-team.webp" width="88" height="31" alt="a proud member of the green team of 512KB club" loading="lazy">
+      </a>
+      <a target="_blank" href="https://powrss.com/" title="powRSS">
+        <img src="https://perrotta.dev/vendor/powrss-88-31.webp" width="88" height="31" alt="powRSS" loading="lazy">
+      </a>
+      <a target="_blank" href="https://www.vim.org/" title="Vim text editor">
+        <img src="https://perrotta.dev/vendor/vim.webp" width="88" height="31" alt="Vim text editor" loading="lazy">
+      </a>
+      <a target="_blank" href="https://edleeman.co.uk/cookie-zero/" title="Cookie Zero">
+        <img src="https://perrotta.dev/vendor/cookiezero.webp" width="88" height="31" alt="Cookie Zero" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/nu/?doc=https://perrotta.dev/" title="Valid HTML5">
+        <img src="https://perrotta.dev/vendor/html5-validator-badge.webp" width="88" height="31" alt="Valid HTML5" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/feed/check.cgi?url=https://perrotta.dev/index.xml" title="Valid RSS feed">
+        <img src="https://perrotta.dev/vendor/valid-rss-rogers.webp" width="88" height="31" alt="Valid RSS feed" loading="lazy">
+      </a>
+    </div>
+  </footer><dialog id="search-modal" class="search-modal" aria-label="Search" closedby="any">
+  <div class="search-modal-header">
+    <input type="text" id="search-modal-input" placeholder="Search posts... (use * as wildcard)" autocomplete="off">
+    <kbd class="search-modal-kbd">ESC</kbd>
+    <form class="search-modal-close-form" method="dialog">
+      <button class="search-modal-close" type="submit" aria-label="Close search" title="Close search">×</button>
+    </form>
+  </div>
+  <label class="search-content-toggle search-modal-content-toggle">
+    <input type="checkbox" id="search-modal-content-toggle">
+    Search post content
+  </label>
+  <div id="search-modal-info" class="search-info"></div>
+  <div id="search-modal-results" class="search-modal-results"></div>
+</dialog>
+<script type="module">
+  import { SearchIndex } from '\/js\/search.min.338ef3fdd4dadfd658d4ba5ea17bb4aa974582e63b2b9f44d9f1a2db6b2cd576.js';
+
+  const modal = document.getElementById('search-modal');
+  const modalInput = document.getElementById('search-modal-input');
+  const modalResults = document.getElementById('search-modal-results');
+  const modalInfo = document.getElementById('search-modal-info');
+  const contentSearch = document.getElementById('search-modal-content-toggle');
+  const lang = 'en' || 'en';
+  const langPath = lang === 'en' ? '' : '/' + lang;
+  const search = new SearchIndex(langPath);
+
+  const debounce = (fn, delay) => {
+    let timeout;
+    return (...args) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn(...args), delay);
+    };
+  };
+
+  const escapeHtml = (text) => {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  };
+
+  const highlightMatch = (text, query) => {
+    if (!text) return '';
+    const escaped = escapeHtml(text);
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    return terms.reduce((result, term) => {
+      const pattern = term.includes('*')
+        ? term.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^\\s]*')
+        : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return result.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+    }, escaped);
+  };
+
+  const loadSearchIndex = () => {
+    if (search.posts !== null) return Promise.resolve(search.posts);
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    return search.loadPosts()
+      .then(posts => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = '';
+        return posts;
+      })
+      .catch(err => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Search index load error:', err);
+      });
+  };
+
+  const performSearch = (query) => {
+    if (!search.posts) return;
+
+    const q = query.toLowerCase().trim();
+    if (q.length === 0) {
+      modalResults.innerHTML = '';
+      modalInfo.textContent = '';
+      return;
+    }
+
+    const results = search.search(q, search.posts, contentSearch.checked);
+    if (results.length === 0) {
+      modalInfo.textContent = 'No results found';
+      modalResults.innerHTML = '';
+      return;
+    }
+
+    modalInfo.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`;
+    modalResults.innerHTML = results.slice(0, 20).map(({ post }, i) => {
+      const tags = (post.tags ?? [])
+        .map(t => `<span class="search-tag">#${escapeHtml(t)}</span>`)
+        .join(' ');
+
+      return `
+        <a href="${escapeHtml(post.url)}" class="search-modal-result${i === 0 ? ' active' : ''}" data-index="${i}">
+          <span class="search-modal-result-title">${highlightMatch(post.title, query)}</span>
+          <span class="search-modal-result-meta">
+            <span class="search-result-date">${escapeHtml(post.date)}</span>
+            ${tags ? ` · ${tags}` : ''}
+          </span>
+        </a>
+      `;
+    }).join('');
+  };
+
+  let activeIndex = 0;
+
+  const updateActive = (newIndex) => {
+    const items = modalResults.querySelectorAll('.search-modal-result');
+    if (items.length === 0) return;
+    activeIndex = Math.max(0, Math.min(newIndex, items.length - 1));
+    items.forEach((item, i) => item.classList.toggle('active', i === activeIndex));
+    items[activeIndex].scrollIntoView({ block: 'nearest' });
+  };
+
+  const openModal = () => {
+    if (modal.open) return;
+    modal.showModal();
+    modalInput.focus();
+    loadSearchIndex().then(() => {
+      if (modalInput.value) performSearch(modalInput.value);
+    });
+  };
+
+  modal.addEventListener('close', () => {
+    modalInput.value = '';
+    modalResults.innerHTML = '';
+    modalInfo.textContent = '';
+    activeIndex = 0;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    }
+  });
+
+  modalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActive(activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      const items = modalResults.querySelectorAll('.search-modal-result');
+      if (items[activeIndex]) items[activeIndex].click();
+    }
+  });
+
+  const searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) searchToggle.addEventListener('click', openModal);
+
+  modalInput.addEventListener('input', debounce((e) => {
+    activeIndex = 0;
+    performSearch(e.target.value);
+  }, 150));
+  contentSearch.addEventListener('change', () => {
+    activeIndex = 0;
+    if (!contentSearch.checked) {
+      performSearch(modalInput.value);
+      return;
+    }
+
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    search.loadContent()
+      .then(() => {
+        modalInfo.classList.remove('loading');
+        performSearch(modalInput.value);
+      })
+      .catch(err => {
+        contentSearch.checked = false;
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Content search index load error:', err);
+      });
+  });
+</script>
+
+  <script src="/js/main.min.d1e6b4e53eeda413a2eb7b2ec1ef740096d0229c3fc3d75be675915a3cc7f86e.js" defer></script>
+</body>
+
+</html>

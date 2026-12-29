@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en-us" id="root-html">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)">
+  <title class="title">My First APKBUILD | ¬ just serendipity 🍀</title><meta name="title" content="My First APKBUILD">
+<meta name="description" content="In the same spirit of my first PKGBUILD and Ebuild, herein I will describe my first APKBUILD.
+At a glance # Alpine Linux package management is very similar to …">
+<meta name="keywords" content="alpine-linux,bestof,dev,"><meta property="og:url" content="https://perrotta.dev/2022/01/my-first-apkbuild/">
+	<meta property="og:site_name" content="¬ just serendipity 🍀">
+	<meta property="og:title" content="My First APKBUILD">
+	<meta property="og:description" content="In the same spirit of my first PKGBUILD and Ebuild, herein I will describe my first APKBUILD.
+At a glance # Alpine Linux package management is very similar to Arch Linux, with tiny differences:
+PKGBUILD → APKBUILD: The filename is obviously different. Their format are very similar though, both of them are bash scripts with variables and functions. In particular, there’s check, patch, build and package. cp /usr/share/pacman/PKGBUILD.proto → newapkbuild: Template versus scaffolding. pacman → apk: The package manager is different. makepkg -s → abuild -r: makepkg drives all things package building for pacman. abuild drives package building for apk. makepkg -i → apk add &lt;pkg&gt;: makepkg can also drive package installations whereas abuild cannot, apk must be used. namcap → apkbuild-lint (from atools) &#43; abuild sanitycheck1: Linters are different. updpkgsums → abuild checksum: Generate hashes for package sources. XKCD Courtesy of Randall Munroe">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2022-01-07T20:03:07-05:00">
+		<meta property="article:modified_time" content="2026-02-16T21:04:03+01:00">
+		<meta property="article:tag" content="Alpine-Linux">
+		<meta property="article:tag" content="Bestof">
+		<meta property="article:tag" content="Dev">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="My First APKBUILD">
+	<meta name="twitter:description" content="In the same spirit of my first PKGBUILD and Ebuild, herein I will describe my first APKBUILD.
+At a glance # Alpine Linux package management is very similar to Arch Linux, with tiny differences:
+PKGBUILD → APKBUILD: The filename is obviously different. Their format are very similar though, both of them are bash scripts with variables and functions. In particular, there’s check, patch, build and package. cp /usr/share/pacman/PKGBUILD.proto → newapkbuild: Template versus scaffolding. pacman → apk: The package manager is different. makepkg -s → abuild -r: makepkg drives all things package building for pacman. abuild drives package building for apk. makepkg -i → apk add &lt;pkg&gt;: makepkg can also drive package installations whereas abuild cannot, apk must be used. namcap → apkbuild-lint (from atools) &#43; abuild sanitycheck1: Linters are different. updpkgsums → abuild checksum: Generate hashes for package sources. XKCD Courtesy of Randall Munroe">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "My First APKBUILD",
+      "description": "In the same spirit of my first PKGBUILD and Ebuild, herein I will describe my first APKBUILD.\nAt a glance # Alpine Linux package management is very similar to …",
+      "url": "https://perrotta.dev/2022/01/my-first-apkbuild/",
+      "datePublished": "2022-01-07T20:03:07-05:00",
+      "dateModified": "2026-02-16T21:04:03+01:00",
+      "author": {"@type":"Person","name":"Thiago Perrotta","url":"https://perrotta.dev/"},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://perrotta.dev/2022/01/my-first-apkbuild/"
+      },"keywords": ["alpine-linux","bestof","dev"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [{"@type":"ListItem","item":"https://perrotta.dev","name":"Home","position":1},{"@type":"ListItem","item":"https://perrotta.dev/posts/","name":"Posts","position":2},{"@type":"ListItem","name":"My First APKBUILD","position":3}]
+    }
+  ]
+}
+</script><meta name="referrer" content="no-referrer-when-downgrade">
+  <link rel="icon" href="https://perrotta.dev/favicon.ico"><link rel="canonical" href="https://perrotta.dev/2022/01/my-first-apkbuild/"><link rel="alternate" type="text/markdown" href="https://perrotta.dev/2022/01/my-first-apkbuild/index.md" title="My First APKBUILD"><link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="CC BY-NC-SA 4.0">
+  <link rel="author" href="https://perrotta.dev/" title="Thiago Perrotta"><link rel="stylesheet" href="/css/site.min.0f0ea1a10d0fe393b36da7477583034ec06f2e7e86c713218bff6f6911a77cbc.css">
+
+  <link rel="apple-touch-icon" href="https://perrotta.dev/apple-touch-icon.webp">
+</head>
+
+<body>
+  <div class="h-card" style="display:none;">
+    <a class="p-name u-url" href="https://perrotta.dev/">Thiago Perrotta</a>
+    <span class="p-nickname">thiagowfx</span><a class="u-email" href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;">&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;</a>
+    <img class="u-photo" src="https://perrotta.dev/thiagowfx.webp" alt="Thiago Perrotta">
+  </div>
+  <header>
+    <div class="header-top">
+      <a href="/" class="title" aria-label="not just serendipity">
+        <img src='https://perrotta.dev/thiagowfx.webp' alt="thiagowfx's avatar" width="32" height="32" fetchpriority="high">
+        <h1 class="title">¬ just serendipity 🍀<span class="visually-hidden"> (not just serendipity)</span></h1>
+      </a>
+      <div class="header-buttons">
+
+         <button id="search-toggle" aria-label="Search" title="Search (Ctrl/Cmd+K)">
+           <span id="search-toggle-icon">🔍</span>
+         </button>
+         <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+           <span id="theme-toggle-icon">☀️</span>
+         </button>
+       </div>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="/tags/bestof/">
+        <span class="nav-text">★</span>
+      </a>
+      <a href="/tags/bloggify/">
+        <span class="nav-text">🤖</span>
+      </a>
+      <a href="/posts/">
+        <span class="nav-text">Blog</span>
+      </a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-trigger" popovertarget="nav-dropdown-menu">
+          <span class="nav-text">More</span>
+          <span class="nav-dropdown-arrow">▼</span>
+        </button>
+        <div id="nav-dropdown-menu" class="nav-dropdown-menu" popover>
+          <a href="/search/" class="nav-dropdown-item">🔍 Search</a>
+          <a href="/blogroll/" class="nav-dropdown-item">📰 Blogroll</a>
+          <a href="/tags/" class="nav-dropdown-item">🏷️ Tags</a>
+          <a href="/categories/" class="nav-dropdown-item">📂 Categories</a>
+          <a href="/calendar/" class="nav-dropdown-item">📅 Calendar</a>
+          <a href="/graph/" class="nav-dropdown-item">🕸️ Graph</a>
+          <a href="/random/" class="nav-dropdown-item">🎲 Random</a>
+          <a href="/books/" class="nav-dropdown-item">📚 Books</a>
+          <a href="/tv-shows/" class="nav-dropdown-item">📺 TV Shows</a>
+          <a href="/projects/" class="nav-dropdown-item">🛠️ Projects</a>
+          <a href="/pomodoro/" class="nav-dropdown-item">🍅 Pomodoro</a>
+          <a href="/radio/" class="nav-dropdown-item">📻 Radio</a>
+          <a href="/cursed-knowledge/" class="nav-dropdown-item">👻 Cursed Knowledge</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+<script>
+  document.addEventListener('keydown', function(event) {
+    if (event.target.closest('input:not([type="hidden"]), textarea, [contenteditable="true"]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'j' || event.key === 'ArrowLeft') {
+      const prev = document.querySelector('[data-nav="prev"]');
+      if (prev && prev.href) window.location.href = prev.href;
+    } else if (event.key === 'k' || event.key === 'ArrowRight') {
+      const next = document.querySelector('[data-nav="next"]');
+      if (next && next.href) window.location.href = next.href;
+    }
+  });
+</script>
+<a href="https://perrotta.dev/2022/01/ventoy-automate-your-distro-hopping/" data-nav="prev" hidden></a>
+<a href="https://perrotta.dev/2022/01/alpine-linux-apk-logs-with-etckeeper/" data-nav="next" hidden></a>
+<article class="h-entry">
+<div class="article-header">
+  <h2>
+    <span>★</span>
+    <span class="p-name">My First APKBUILD</span>
+  </h2>
+  <div class="article-header-actions">
+      <button class="copy-markdown-btn" type="button" data-copy-markdown="/2022/01/my-first-apkbuild/index.md" data-copy-source="https://perrotta.dev/2022/01/my-first-apkbuild/" aria-label="Copy as Markdown" title="Copy as Markdown (Ctrl/Cmd/Alt-click to view source)">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <a class="view-markdown-link" href="/2022/01/my-first-apkbuild/index.md" aria-label="View as Markdown" title="View as Markdown">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></svg>
+      </a>
+    <button id="fullscreen-btn" class="fullscreen-btn" aria-label="Toggle fullscreen mode" title="Toggle fullscreen mode (f)">
+      <span id="fullscreen-icon">⛶</span>
+    </button>
+  </div>
+</div>
+<p>
+  
+  <span class="pubdate-single">
+    <time class="dt-published" datetime='2022-01-07T20:03:07-05:00'>
+      07 Jan, 2022
+    </time>
+     • 1192 words   • 6 min 
+    
+    • updated <time datetime='2026-02-16'>16 Feb, 2026</time>
+    
+  </span>
+  
+</p>
+    <div class="old-entry-warning" role="note">
+      ⚠️ This post is over one year old. It may no longer be up to date or relevant. Opinions may have changed.
+    </div><div class="e-content"> <p>In the same spirit of my first PKGBUILD and <a href="https://perrotta.dev/2014/09/my-first-ebuild/"><code>Ebuild</code></a>, herein I will describe my first <code>APKBUILD</code>.</p>
+<h2 id="at-a-glance">
+  At a glance
+  <a class="heading-anchor" href="#at-a-glance" aria-label="Link to this section">#</a>
+</h2>
+<p>Alpine Linux package management is very similar to Arch Linux, with tiny differences:</p>
+<ul>
+<li><code>PKGBUILD</code> → <code>APKBUILD</code>: The filename is obviously different. Their format are very similar though, both of them are bash scripts with variables and functions. In particular, there&rsquo;s <code>check</code>, <code>patch</code>, <code>build</code> and <code>package</code>.</li>
+<li><code>cp /usr/share/pacman/PKGBUILD.proto</code> → <code>newapkbuild</code>: Template versus scaffolding.</li>
+<li><code>pacman</code> → <code>apk</code>: The package manager is different.</li>
+<li><code>makepkg -s</code> → <code>abuild -r</code>: <code>makepkg</code> drives all things package building for <code>pacman</code>. <code>abuild</code> drives package building for <code>apk</code>.</li>
+<li><code>makepkg -i</code> → <code>apk add &lt;pkg&gt;</code>: <code>makepkg</code> can also drive package installations whereas <code>abuild</code> cannot, <code>apk</code> must be used.</li>
+<li><code>namcap</code> → <code>apkbuild-lint</code> (from <code>atools</code>) + <code>abuild sanitycheck</code><sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>: Linters are different.</li>
+<li><code>updpkgsums</code> → <code>abuild checksum</code>: Generate hashes for package sources.</li>
+</ul>
+<figure><a href="https://xkcd.com/927/"><img src="https://imgs.xkcd.com/comics/standards.png"
+			alt="Fortunately, the charging one has been solved now that we&#39;ve all standardized on mini-USB. Or is it micro-USB? Shit."></a><figcaption>
+			<p>XKCD Courtesy of Randall Munroe</p>
+		</figcaption>
+</figure>
+
+<p>Other than that, the process of writing an <code>APKBUILD</code> is very similar to writing a <code>PKGBUILD</code>. In fact, the Arch repositories (especially the <a href="https://aur.archlinux.org/">AUR</a>) tend to be much more comprehensive than Alpine&rsquo;s in terms of number of packages, so chances are if you want to write a new package for Alpine, check in Arch&rsquo;s repos first, it&rsquo;s a good starting point.</p>
+<h2 id="my-first-package-fpp">
+  My first package: <code>fpp</code>
+  <a class="heading-anchor" href="#my-first-package-fpp" aria-label="Link to this section">#</a>
+</h2>
+<p><code>fpp</code> stands for &lsquo;Facebook Path Picker&rsquo;.</p>
+<p>As of the time of this post, I maintain <a href="https://aur.archlinux.org/packages/fpp-git/"><code>fpp-git</code></a> in the AUR. It looks like this:</p>
+<div class="codeblock" data-lang="bash">
+   <div class="codeblock-header">
+     <span class="codeblock-language">bash</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="nv">pkgname</span><span class="o">=</span>fpp-git
+</span></span><span class="line"><span class="cl"><span class="nv">pkgver</span><span class="o">=</span>0.9.2.r130.ge0d5cfc
+</span></span><span class="line"><span class="cl"><span class="nv">pkgrel</span><span class="o">=</span><span class="m">1</span>
+</span></span><span class="line"><span class="cl"><span class="nv">pkgdesc</span><span class="o">=</span><span class="s1">&#39;TUI that lets you pick paths out of its stdin and run arbitrary commands on them&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">url</span><span class="o">=</span><span class="s1">&#39;https://facebook.github.io/PathPicker&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">license</span><span class="o">=(</span><span class="s1">&#39;MIT&#39;</span><span class="o">)</span>
+</span></span><span class="line"><span class="cl"><span class="nv">source</span><span class="o">=(</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">pkgname</span><span class="p">%-git</span><span class="si">}</span><span class="s2">::git+https://github.com/facebook/PathPicker.git&#34;</span><span class="o">)</span>
+</span></span><span class="line"><span class="cl"><span class="nv">sha256sums</span><span class="o">=(</span><span class="s1">&#39;SKIP&#39;</span><span class="o">)</span>
+</span></span><span class="line"><span class="cl"><span class="nv">arch</span><span class="o">=(</span><span class="s1">&#39;any&#39;</span><span class="o">)</span>
+</span></span><span class="line"><span class="cl"><span class="nv">makedepends</span><span class="o">=(</span><span class="s1">&#39;git&#39;</span><span class="o">)</span>
+</span></span><span class="line"><span class="cl"><span class="nv">depends</span><span class="o">=(</span><span class="s1">&#39;python&#39;</span><span class="o">)</span>
+</span></span><span class="line"><span class="cl"><span class="nv">conflicts</span><span class="o">=(</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">pkgname</span><span class="p">%-git</span><span class="si">}</span><span class="s2">&#34;</span><span class="o">)</span>
+</span></span><span class="line"><span class="cl"><span class="nv">provides</span><span class="o">=(</span><span class="s2">&#34;</span><span class="si">${</span><span class="nv">pkgname</span><span class="p">%-git</span><span class="si">}</span><span class="s2">&#34;</span><span class="o">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">prepare<span class="o">()</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">cd</span> <span class="s2">&#34;</span><span class="nv">$srcdir</span><span class="s2">/</span><span class="si">${</span><span class="nv">pkgname</span><span class="p">%-git</span><span class="si">}</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">  rm -r <span class="s2">&#34;src/tests&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">pkgver<span class="o">()</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">cd</span> <span class="s2">&#34;</span><span class="nv">$srcdir</span><span class="s2">/</span><span class="si">${</span><span class="nv">pkgname</span><span class="p">%-git</span><span class="si">}</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">  git describe --long --tags <span class="p">|</span> sed <span class="s1">&#39;s/\([^-]*-g\)/r\1/;s/-/./g&#39;</span>
+</span></span><span class="line"><span class="cl"><span class="o">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">package<span class="o">()</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">cd</span> <span class="s2">&#34;</span><span class="nv">$srcdir</span><span class="s2">/</span><span class="si">${</span><span class="nv">pkgname</span><span class="p">%-git</span><span class="si">}</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1"># library</span>
+</span></span><span class="line"><span class="cl">  install -Dm755 <span class="s2">&#34;fpp&#34;</span> -t <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/share/fpp&#34;</span>
+</span></span><span class="line"><span class="cl">  cp -a src <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/share/fpp&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1"># entrypoint</span>
+</span></span><span class="line"><span class="cl">  install -dm755 <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/bin&#34;</span>
+</span></span><span class="line"><span class="cl">  ln -s <span class="s2">&#34;/usr/share/fpp/fpp&#34;</span> <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/bin&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1"># documentation</span>
+</span></span><span class="line"><span class="cl">  install -Dm644 LICENSE -t <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/share/licenses/</span><span class="nv">$pkgname</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">  install -Dm644 <span class="s2">&#34;debian/usr/share/man/man1/fpp.1&#34;</span> -t <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/share/man/man1&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">}</span></span></span></code></pre></div>
+</div>
+<p><code>PKGBUILD</code> guidelines and instructions:</p>
+<ul>
+<li><a href="https://wiki.archlinux.org/title/PKGBUILD">https://wiki.archlinux.org/title/PKGBUILD</a></li>
+<li><a href="https://wiki.archlinux.org/title/Arch_package_guidelines">https://wiki.archlinux.org/title/Arch_package_guidelines</a></li>
+</ul>
+<p>The equivalent <code>APKBUILD</code> I wrote looks like this:</p>
+<div class="codeblock" data-lang="bash">
+   <div class="codeblock-header">
+     <span class="codeblock-language">bash</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="nv">pkgname</span><span class="o">=</span>fpp
+</span></span><span class="line"><span class="cl"><span class="nv">pkgver</span><span class="o">=</span>0.9.2
+</span></span><span class="line"><span class="cl"><span class="nv">pkgrel</span><span class="o">=</span><span class="m">0</span>
+</span></span><span class="line"><span class="cl"><span class="nv">pkgdesc</span><span class="o">=</span><span class="s2">&#34;TUI that lets you pick paths out of its stdin and run arbitrary commands on them&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">url</span><span class="o">=</span><span class="s2">&#34;https://facebook.github.io/PathPicker&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">arch</span><span class="o">=</span><span class="s2">&#34;noarch&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">license</span><span class="o">=</span><span class="s2">&#34;MIT&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">depends</span><span class="o">=</span><span class="s2">&#34;bash python3&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">subpackages</span><span class="o">=</span><span class="s2">&#34;</span><span class="nv">$pkgname</span><span class="s2">-doc&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">source</span><span class="o">=</span><span class="s2">&#34;</span><span class="nv">$pkgname</span><span class="s2">-</span><span class="nv">$pkgver</span><span class="s2">.tar.gz::https://github.com/facebook/PathPicker/archive/</span><span class="nv">$pkgver</span><span class="s2">.tar.gz&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">builddir</span><span class="o">=</span><span class="s2">&#34;</span><span class="nv">$srcdir</span><span class="s2">/PathPicker-</span><span class="nv">$pkgver</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">check<span class="o">()</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">	fpp --version
+</span></span><span class="line"><span class="cl"><span class="o">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">prepare<span class="o">()</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">	default_prepare
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	rm -r <span class="s2">&#34;src/__tests__&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">package<span class="o">()</span> <span class="o">{</span>
+</span></span><span class="line"><span class="cl">	<span class="c1"># library</span>
+</span></span><span class="line"><span class="cl">	install -Dm755 <span class="s2">&#34;fpp&#34;</span> -t <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/share/fpp&#34;</span>
+</span></span><span class="line"><span class="cl">	cp -a src <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/share/fpp&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1"># entrypoint</span>
+</span></span><span class="line"><span class="cl">	install -dm755 <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/bin&#34;</span>
+</span></span><span class="line"><span class="cl">	ln -s <span class="s2">&#34;/usr/share/fpp/fpp&#34;</span> <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/bin&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1"># documentation</span>
+</span></span><span class="line"><span class="cl">	install -Dm644 LICENSE -t <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/share/licenses/</span><span class="nv">$pkgname</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">	install -Dm644 <span class="s2">&#34;debian/usr/share/man/man1/fpp.1&#34;</span> -t <span class="s2">&#34;</span><span class="nv">$pkgdir</span><span class="s2">/usr/share/man/man1&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="o">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nv">sha512sums</span><span class="o">=</span><span class="s2">&#34;
+</span></span></span><span class="line"><span class="cl"><span class="s2">65b6b077f437bd642ebf94c55be901aabc73f7b9c89e4522c4f51970c4d63d744ad8fa29cac06816851f63bcb81d0480e61d405231c582e9aca0f4e650949a97  fpp-0.9.2.tar.gz
+</span></span></span><span class="line"><span class="cl"><span class="s2">&#34;</span></span></span></code></pre></div>
+</div>
+<p><code>APKBUILD</code> guidelines and instructions:</p>
+<ul>
+<li><a href="https://wiki.alpinelinux.org/wiki/Creating_an_Alpine_package">https://wiki.alpinelinux.org/wiki/Creating_an_Alpine_package</a></li>
+<li><a href="https://wiki.alpinelinux.org/wiki/APKBUILD_Reference">https://wiki.alpinelinux.org/wiki/APKBUILD_Reference</a></li>
+</ul>
+<h2 id="build-comparison">
+  Build Comparison
+  <a class="heading-anchor" href="#build-comparison" aria-label="Link to this section">#</a>
+</h2>
+<p>Let&rsquo;s highlight a few similarities and differences in them, excluding the fact that one is fetched from git and the other one fetches a point release directly<sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup>:</p>
+<ul>
+<li>package metadata, by the means of bash variables, are almost equivalent
+one-to-one
+— A notable difference is the architecture, Arch primarily supports
+<em>x86_64</em> whereas Alpine has support for multiple architectures. When
+a package is architecture agnostic, Arch denotes it with <code>any</code> whereas
+alpine has both <code>noarch</code> and <code>all</code>, the latter is like <code>any</code> (=all
+architectures), the <code>former</code> means it&rsquo;s agnostic (=e.g. a pure bash script
+or python package).
+— <code>APKBUILDs</code> use flat strings, whereas <code>PKGBUILDs</code> use bash arrays
+— Alpine encourages splitting larger packages into subpackages, as such
+<code>APKBUILD</code> has first-class support and syntactic sugar for that. <code>-dev</code> and
+<code>-doc</code> subpackages are very common. On the other hand, Arch tends to have
+monolithic packages in order to keep it simple, although it also supports
+subpackages.
+— Alpine supports setting <code>$builddir</code> whereas Arch doesn&rsquo;t. As a consequence, it&rsquo;s often unneeded to <code>cd</code> in <code>build()</code> and <code>package()</code> in Alpine, whereas in Arch one does need to manually change directories to <code>$srcdir/$pkgname</code> before building.
+— Alpine lacks optional dependencies, whereas Arch has <code>optdepends</code>.</li>
+<li>Alpine enforces the use of <code>check</code> in test packages, otherwise it needs to be explicitly disabled and documented with <code>!check</code> in <code>options=</code>. That&rsquo;s not the case in Arch.</li>
+<li><code>check()</code>, <code>build()</code> and <code>package()</code> are pretty much similar in both formats. <code>$srcdir</code> and <code>$pkgdir</code> are provided in both.</li>
+<li>The <a href="https://wiki.archlinux.org/title/Main_page">ArchWiki</a> is way more documented in terms of packaging guidelines and examples than Alpine&rsquo;s. If you use DuckDuckGo, you can query for <code>!aw &lt;foo&gt;</code> as a bang shortcut to search directly in the ArchWiki.</li>
+</ul>
+<p>Last but not least, in Arch one can install package tarballs<sup id="fnref:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup> with <code>makepkg -i</code> or <code>pacman -U</code>. In Alpine that approach doesn&rsquo;t seem to be directly supported. The workflow is to add a local repository directory in <code>/etc/apk/repositories</code> (notice the last two lines):</p>
+<div class="codeblock" data-lang="text">
+   <div class="codeblock-header">
+     <span class="codeblock-language">/etc/apk/repositories</span>
+     <span class="codeblock-actions"><span class="codeblock-lang-badge">text</span> <button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plaintext" data-lang="plaintext"><span class="line"><span class="cl"># http://dl-cdn.alpinelinux.org/alpine/v3.15/main
+</span></span><span class="line"><span class="cl"># http://dl-cdn.alpinelinux.org/alpine/v3.15/community
+</span></span><span class="line"><span class="cl"># http://dl-cdn.alpinelinux.org/alpine/latest-stable/main
+</span></span><span class="line"><span class="cl"># http://dl-cdn.alpinelinux.org/alpine/latest-stable/community
+</span></span><span class="line"><span class="cl">http://dl-cdn.alpinelinux.org/alpine/edge/main
+</span></span><span class="line"><span class="cl">http://dl-cdn.alpinelinux.org/alpine/edge/community
+</span></span><span class="line"><span class="cl">http://dl-cdn.alpinelinux.org/alpine/edge/testing
+</span></span><span class="line"><span class="cl">/home/$USER/packages/community
+</span></span><span class="line"><span class="cl">/home/$USER/packages/testing</span></span></code></pre></div>
+</div>
+<p><code>abuild</code> will place the resulting package tarball in <code>~/packages</code>, in this case:</p>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">$ ls ~/packages/testing/x86_64/fpp*
+</span></span><span class="line"><span class="cl">/home/<span class="nv">$USER</span>/packages/testing/x86_64/fpp-0.9.2-r0.apk
+</span></span><span class="line"><span class="cl">/home/<span class="nv">$USER</span>/packages/testing/x86_64/fpp-doc-0.9.2-r0.apk</span></span></code></pre></div>
+</div>
+<p>&hellip;and then <code>apk add fpp</code> will automagically recognize it&rsquo;s in there and install it. The advantage of this approach is that it keeps a local package repository around and it&rsquo;s well integrated with <code>apk</code>, way differently from <code>pacman</code> that has no integration with the AUR at all. One could also possibly set up a local repository in Arch, for example, with <a href="https://github.com/graysky2/clean-chroot-manager"><code>ccm</code></a>, but it takes extra steps and it&rsquo;s not officially supported.</p>
+<h2 id="upstream-contributions">
+  Upstream Contributions
+  <a class="heading-anchor" href="#upstream-contributions" aria-label="Link to this section">#</a>
+</h2>
+<p>On Arch, to contribute a <code>PKGBUILD</code> upstream one just needs to create an account in the <a href="https://aur.archlinux.org/">AUR</a>. Armed with a git + ssh infrastructure, all you need to do is <code>git push</code>. There are no ACLs involved, anyone can do that<sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup>.</p>
+<p>On Alpine there&rsquo;s a bit more of politics involved<sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup>: Anyone can send a <code>patch(1)</code>, either via <a href="mailto:alpine-aports@lists.alpinelinux.org">mailing list</a> or via a <a href="https://gitlab.alpinelinux.org/alpine/aports">Gitlab MR</a> (merge request). Patch works well with <code>git send-email -1</code>, being automatically cross-posted to a Gitlab MR. On the other hand the MR workflow is easier to be followed up on feedback from developers and other contributors (<code>git push --force</code>), and it&rsquo;s also cross-posted, to the mailing list. An Alpine developer with the appropriate permissions must approve your patch/MR before it becomes available to other Alpine users.</p>
+<p>Sadly at the time of this writing <a href="https://lists.alpinelinux.org/~alpine/aports/patches/3799">my patch</a> hasn&rsquo;t yet been approved (2 weeks later), however we&rsquo;re in holiday season. This wouldn&rsquo;t have been a problem in the AUR, where I could have just pushed it immediately, without any review. On the other hand the Alpine approach at least gives me some hope that the submitted packages have slightly higher quality than the average ones in the AUR, since they need to be manually reviewed/approved/vetted by at least one Alpine developer. <span class="post-end-mark">∎</span></p>
+<div class="footnotes" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn:1">
+<p>Install <code>spdx-licenses-list</code> to lint the licenses, it&rsquo;s used by <code>abuild sanitycheck</code> as an optional dependency.&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:2">
+<p>The AUR tends to have both non-vcs and vcs versions of a software, whereas Alpine is focused a bit more on stability and tends to have non-vcs only. This is not a hard rule though, exceptions may exist.&#160;<a href="#fnref:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:3">
+<p><code>.tar.xz</code> or, more recently, <code>.tar.zstd</code>.&#160;<a href="#fnref:3" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:4">
+<p>And this is one of the reasons why you should always inspect every <code>PKGBUILD</code> you install from the Arch User Repository, as it could have been tampered with and/or contain malicious code.&#160;<a href="#fnref:4" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:5">
+<p>I&rsquo;ll leave it open-ended whether that&rsquo;s a bug or a feature. Depending on the lens you see through, it could be considered either gatekeeping (bureaucracy, control) or sanity (quality, stability). It has pros and cons, and even those are arguable.&#160;<a href="#fnref:5" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+</ol>
+</div>
+ </div><div class="post-footer-meta">
+<p style="text-align: center; margin: 2em 0 1em;">— § —</p>
+<div style="display: flex; justify-content: space-between">
+  
+  <p style="margin: 0;">
+    Reply via
+    <a
+      href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;?subject=Reply to: My First APKBUILD"
+      >email</a
+    >
+  </p>
+  
+  
+  <p style="margin: 0;"><a href="https://perrotta.dev/tags/alpine-linux/">#alpine-linux</a> <a href="https://perrotta.dev/tags/bestof/">#bestof</a> <a href="https://perrotta.dev/tags/dev/">#dev</a>
+  </p>
+  
+</div>
+</div><div class="related-posts" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem; margin-top: 1.5rem;"><h4 id="related-posts" style="margin-top: 0;">Related Posts</h4>
+  <section style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;"><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2022/01/alpine-linux-new-apkbuild-workflow/">Alpine Linux: New APKBUILD Workflow</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">This document describes my workflow to manage APKBUILDs for the aports repository in Alpine Linux.
+Disclaimer # First of all, this post is not a …</p><small style="color: var(--color-gray);">Jan 23, 2022</small>
+    </article><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2014/09/my-first-ebuild/">My first ebuild</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;"> Ebuilds are not evil
+— Larry, the Cow
+From now on, this will be my overlay repository: https://github.com/thiagowfx/overlay
+I might change its name …</p><small style="color: var(--color-gray);">Sep 28, 2014</small>
+    </article></section><p class="previously" style="margin-bottom: 0; margin-top: 0.5rem;"><a href="https://perrotta.dev/2022/01/alpine-linux-apk-command-not-found-hook/" title="Alpine Linux: apk command not found hook">Previously</a>, <a href="https://perrotta.dev/2022/01/direnv-automate-your-environment-variables/" title="Direnv: Automate your Environment Variables">previously</a>, <a href="https://perrotta.dev/2022/01/miniflux-rolling-my-own-rss-reader/" title="Miniflux: Rolling my own RSS Reader">previously</a>, <a href="https://perrotta.dev/2021/12/findboost.cmake/" title="FindBoost.cmake">previously</a>, <a href="https://perrotta.dev/2021/12/keychron-k2-linux-setup/" title="Keychron K2: Linux Setup">previously</a>.
+  </p></div><div class="backlinks" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem 1.5rem 1rem; margin-top: 1.5rem;">
+  <h4 id="backlinks" style="margin-top: 0; margin-bottom: 0.25rem;">Backlinks</h4>
+  <ul style="margin-bottom: 0;"><li>
+      <a href="https://perrotta.dev/2022/01/alpine-linux-new-apkbuild-workflow/">Alpine Linux: New APKBUILD Workflow</a>
+      <small style="color: var(--color-gray);">(Jan 23, 2022)</small>
+    </li></ul>
+</div><div class="mini-graph">
+  <h4 id="connections"><a href="/graph/">Connections</a></h4>
+  <svg
+    viewBox="0 0 640 232"
+    role="img"
+    aria-label="Posts with direct links or shared tags"
+    preserveAspectRatio="xMidYMid meet"
+    paint-order="stroke">
+    <defs>
+      <marker
+        id="mini-graph-arrow"
+        viewBox="0 0 10 10"
+        refX="5"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto">
+        <path d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs><path class="mini-graph-direct-edge" marker-mid="url(#mini-graph-arrow)" d="M181,50 L244.5,50 L308,50" /><path class="mini-graph-direct-edge" marker-mid="url(#mini-graph-arrow)" d="M332,50 L395.5,50 L459,50" /><path class="mini-graph-tag-edge" d="M320,59 L216,137" /><path class="mini-graph-tag-edge" d="M216,159 L210,189" /><path class="mini-graph-tag-edge" d="M216,159 L430,189" /><path class="mini-graph-tag-edge" d="M320,59 L320,137" /><path class="mini-graph-tag-edge" d="M320,159 L210,189" /><path class="mini-graph-tag-edge" d="M320,159 L430,189" /><path class="mini-graph-tag-edge" d="M320,59 L424,137" /><path class="mini-graph-tag-edge" d="M424,159 L210,189" /><path class="mini-graph-tag-edge" d="M424,159 L430,189" /><text class="mini-graph-header" x="162" y="14" text-anchor="end">Linked from</text><text class="mini-graph-header" x="478" y="14">Links to</text><text class="mini-graph-header mini-graph-tag-header" x="320" y="114" text-anchor="middle">Shared tags</text><a class="mini-graph-direct" href="https://perrotta.dev/2022/01/alpine-linux-new-apkbuild-workflow/">
+        <title>Alpine Linux: New APKBUILD Workflow</title>
+        <circle class="mini-graph-direct-node" cx="172" cy="50" r="5.5" />
+        <text class="mini-graph-direct-label" x="162" y="50" text-anchor="end" dy="0.35em">Alpine Linux: New APKBUILD…</text>
+      </a><a class="mini-graph-direct" href="https://perrotta.dev/2014/09/my-first-ebuild/">
+        <title>My first ebuild</title>
+        <circle class="mini-graph-direct-node" cx="468" cy="50" r="5.5" />
+        <text class="mini-graph-direct-label" x="478" y="50" dy="0.35em">My first ebuild</text>
+      </a><a class="mini-graph-tag-node" href="/tags/alpine-linux/">
+        <title>View posts tagged alpine-linux</title>
+        <rect x="172" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="216" y="148" text-anchor="middle" dy="0.35em">#alpine-linux</text>
+      </a><a class="mini-graph-tag-node" href="/tags/bestof/">
+        <title>View posts tagged bestof</title>
+        <rect x="276" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="320" y="148" text-anchor="middle" dy="0.35em">#bestof</text>
+      </a><a class="mini-graph-tag-node" href="/tags/dev/">
+        <title>View posts tagged dev</title>
+        <rect x="380" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="424" y="148" text-anchor="middle" dy="0.35em">#dev</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/02/new-apkbuild-llm-edition/">
+        <title>New APKBUILD: LLM edition</title>
+        <circle class="mini-graph-tag-post-node" cx="210" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="210" y="215" text-anchor="middle">New APKBUILD: LLM edition</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2025/12/.apk-new/">
+        <title>.apk-new</title>
+        <circle class="mini-graph-tag-post-node" cx="430" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="430" y="215" text-anchor="middle">.apk-new</text>
+      </a><circle class="mini-graph-current" cx="320" cy="50" r="7" />
+    <text class="mini-graph-current-label" x="320" y="70" text-anchor="middle">My First APKBUILD</text>
+  </svg><div class="mini-graph-list"><p class="mini-graph-list-header mini-graph-list-direct-header">Linked from</p>
+      <ul class="mini-graph-list-direct"><li><a href="https://perrotta.dev/2022/01/alpine-linux-new-apkbuild-workflow/">Alpine Linux: New APKBUILD Workflow</a></li></ul><p class="mini-graph-list-header mini-graph-list-direct-header">Links to</p>
+      <ul class="mini-graph-list-direct"><li><a href="https://perrotta.dev/2014/09/my-first-ebuild/">My first ebuild</a></li></ul><p class="mini-graph-list-header">Shared tags</p>
+      <ul class="mini-graph-list-tags"><li>
+            <a href="https://perrotta.dev/2026/02/new-apkbuild-llm-edition/">New APKBUILD: LLM edition</a>
+            <small>(<a href="/tags/alpine-linux/">alpine-linux</a>, <a href="/tags/bestof/">bestof</a>, <a href="/tags/dev/">dev</a>)</small>
+          </li><li>
+            <a href="https://perrotta.dev/2025/12/.apk-new/">.apk-new</a>
+            <small>(<a href="/tags/alpine-linux/">alpine-linux</a>, <a href="/tags/bestof/">bestof</a>, <a href="/tags/dev/">dev</a>)</small>
+          </li></ul></div>
+</div><a class="u-url" href="https://perrotta.dev/2022/01/my-first-apkbuild/" aria-hidden="true" style="display:none;"></a>
+<span class="p-author h-card" style="display:none;">
+  <a class="p-name u-url" href="https://perrotta.dev/" rel="author">Thiago Perrotta</a>
+</span>
+</article>
+  </main>
+  <hr>
+  <footer>
+    <span>
+      © 2013 - 2026 Thiago Perrotta ·
+a fork of <a href="https://github.com/janraasch/hugo-bearblog/">hugo ʕ•ᴥ•ʔ bear</a> · <a href="/colophon">colophon</a> · <a href="/contact">contact</a> · <a href="https://perrotta.dev/index.xml">rss</a> · <a href="https://uptime.perrotta.dev/status/indianapolis">status</a>
+    </span>
+
+    <div class="badge-wrapper">
+      <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License">
+        <img src="https://perrotta.dev/vendor/cc-by-nc-sa-4.0-88x31.webp" width="88" height="31" alt="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License" loading="lazy">
+      </a>
+      <a target="_blank" href="https://indieweb.org/" title="IndieWebCamp">
+        <img src="https://perrotta.dev/vendor/indieweb88x31-flat.webp" width="88" height="31" alt="IndieWebCamp" loading="lazy">
+      </a>
+      <a target="_blank" href="https://512kb.club" title="512kb.club badge">
+        <img src="https://perrotta.dev/vendor/green-team.webp" width="88" height="31" alt="a proud member of the green team of 512KB club" loading="lazy">
+      </a>
+      <a target="_blank" href="https://powrss.com/" title="powRSS">
+        <img src="https://perrotta.dev/vendor/powrss-88-31.webp" width="88" height="31" alt="powRSS" loading="lazy">
+      </a>
+      <a target="_blank" href="https://www.vim.org/" title="Vim text editor">
+        <img src="https://perrotta.dev/vendor/vim.webp" width="88" height="31" alt="Vim text editor" loading="lazy">
+      </a>
+      <a target="_blank" href="https://edleeman.co.uk/cookie-zero/" title="Cookie Zero">
+        <img src="https://perrotta.dev/vendor/cookiezero.webp" width="88" height="31" alt="Cookie Zero" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/nu/?doc=https://perrotta.dev/" title="Valid HTML5">
+        <img src="https://perrotta.dev/vendor/html5-validator-badge.webp" width="88" height="31" alt="Valid HTML5" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/feed/check.cgi?url=https://perrotta.dev/index.xml" title="Valid RSS feed">
+        <img src="https://perrotta.dev/vendor/valid-rss-rogers.webp" width="88" height="31" alt="Valid RSS feed" loading="lazy">
+      </a>
+    </div>
+  </footer><dialog id="search-modal" class="search-modal" aria-label="Search" closedby="any">
+  <div class="search-modal-header">
+    <input type="text" id="search-modal-input" placeholder="Search posts... (use * as wildcard)" autocomplete="off">
+    <kbd class="search-modal-kbd">ESC</kbd>
+    <form class="search-modal-close-form" method="dialog">
+      <button class="search-modal-close" type="submit" aria-label="Close search" title="Close search">×</button>
+    </form>
+  </div>
+  <label class="search-content-toggle search-modal-content-toggle">
+    <input type="checkbox" id="search-modal-content-toggle">
+    Search post content
+  </label>
+  <div id="search-modal-info" class="search-info"></div>
+  <div id="search-modal-results" class="search-modal-results"></div>
+</dialog>
+<script type="module">
+  import { SearchIndex } from '\/js\/search.min.338ef3fdd4dadfd658d4ba5ea17bb4aa974582e63b2b9f44d9f1a2db6b2cd576.js';
+
+  const modal = document.getElementById('search-modal');
+  const modalInput = document.getElementById('search-modal-input');
+  const modalResults = document.getElementById('search-modal-results');
+  const modalInfo = document.getElementById('search-modal-info');
+  const contentSearch = document.getElementById('search-modal-content-toggle');
+  const lang = 'en' || 'en';
+  const langPath = lang === 'en' ? '' : '/' + lang;
+  const search = new SearchIndex(langPath);
+
+  const debounce = (fn, delay) => {
+    let timeout;
+    return (...args) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn(...args), delay);
+    };
+  };
+
+  const escapeHtml = (text) => {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  };
+
+  const highlightMatch = (text, query) => {
+    if (!text) return '';
+    const escaped = escapeHtml(text);
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    return terms.reduce((result, term) => {
+      const pattern = term.includes('*')
+        ? term.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^\\s]*')
+        : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return result.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+    }, escaped);
+  };
+
+  const loadSearchIndex = () => {
+    if (search.posts !== null) return Promise.resolve(search.posts);
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    return search.loadPosts()
+      .then(posts => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = '';
+        return posts;
+      })
+      .catch(err => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Search index load error:', err);
+      });
+  };
+
+  const performSearch = (query) => {
+    if (!search.posts) return;
+
+    const q = query.toLowerCase().trim();
+    if (q.length === 0) {
+      modalResults.innerHTML = '';
+      modalInfo.textContent = '';
+      return;
+    }
+
+    const results = search.search(q, search.posts, contentSearch.checked);
+    if (results.length === 0) {
+      modalInfo.textContent = 'No results found';
+      modalResults.innerHTML = '';
+      return;
+    }
+
+    modalInfo.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`;
+    modalResults.innerHTML = results.slice(0, 20).map(({ post }, i) => {
+      const tags = (post.tags ?? [])
+        .map(t => `<span class="search-tag">#${escapeHtml(t)}</span>`)
+        .join(' ');
+
+      return `
+        <a href="${escapeHtml(post.url)}" class="search-modal-result${i === 0 ? ' active' : ''}" data-index="${i}">
+          <span class="search-modal-result-title">${highlightMatch(post.title, query)}</span>
+          <span class="search-modal-result-meta">
+            <span class="search-result-date">${escapeHtml(post.date)}</span>
+            ${tags ? ` · ${tags}` : ''}
+          </span>
+        </a>
+      `;
+    }).join('');
+  };
+
+  let activeIndex = 0;
+
+  const updateActive = (newIndex) => {
+    const items = modalResults.querySelectorAll('.search-modal-result');
+    if (items.length === 0) return;
+    activeIndex = Math.max(0, Math.min(newIndex, items.length - 1));
+    items.forEach((item, i) => item.classList.toggle('active', i === activeIndex));
+    items[activeIndex].scrollIntoView({ block: 'nearest' });
+  };
+
+  const openModal = () => {
+    if (modal.open) return;
+    modal.showModal();
+    modalInput.focus();
+    loadSearchIndex().then(() => {
+      if (modalInput.value) performSearch(modalInput.value);
+    });
+  };
+
+  modal.addEventListener('close', () => {
+    modalInput.value = '';
+    modalResults.innerHTML = '';
+    modalInfo.textContent = '';
+    activeIndex = 0;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    }
+  });
+
+  modalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActive(activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      const items = modalResults.querySelectorAll('.search-modal-result');
+      if (items[activeIndex]) items[activeIndex].click();
+    }
+  });
+
+  const searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) searchToggle.addEventListener('click', openModal);
+
+  modalInput.addEventListener('input', debounce((e) => {
+    activeIndex = 0;
+    performSearch(e.target.value);
+  }, 150));
+  contentSearch.addEventListener('change', () => {
+    activeIndex = 0;
+    if (!contentSearch.checked) {
+      performSearch(modalInput.value);
+      return;
+    }
+
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    search.loadContent()
+      .then(() => {
+        modalInfo.classList.remove('loading');
+        performSearch(modalInput.value);
+      })
+      .catch(err => {
+        contentSearch.checked = false;
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Content search index load error:', err);
+      });
+  });
+</script>
+
+  <script src="/js/main.min.d1e6b4e53eeda413a2eb7b2ec1ef740096d0229c3fc3d75be675915a3cc7f86e.js" defer></script>
+</body>
+
+</html>

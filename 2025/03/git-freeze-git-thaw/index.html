@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en-us" id="root-html">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)">
+  <title class="title">git freeze, git thaw | ¬ just serendipity 🍀</title><meta name="title" content="git freeze, git thaw">
+<meta name="description" content="Now I am becoming one of the snobs™ with the first sentence in the following paragraph. Here we go.
+I had Claude Code1 write me a pair of git utilities: git …">
+<meta name="keywords" content="bestof,claude,dev,git,pre-commit,"><meta property="og:url" content="https://perrotta.dev/2025/03/git-freeze-git-thaw/">
+	<meta property="og:site_name" content="¬ just serendipity 🍀">
+	<meta property="og:title" content="git freeze, git thaw">
+	<meta property="og:description" content="Now I am becoming one of the snobs™ with the first sentence in the following paragraph. Here we go.
+I had Claude Code1 write me a pair of git utilities: git freeze and git thaw.
+First of all: “to thaw” means “to defrost”:
+To change from a frozen solid to a liquid by gradual warming.
+Perhaps git unfreeze would have been more intuitive, let’s leave the bikeshedding to another day though.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2025-03-19T13:27:43+01:00">
+		<meta property="article:modified_time" content="2026-07-29T14:29:54+02:00">
+		<meta property="article:tag" content="Bestof">
+		<meta property="article:tag" content="Claude">
+		<meta property="article:tag" content="Dev">
+		<meta property="article:tag" content="Git">
+		<meta property="article:tag" content="Pre-Commit">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="git freeze, git thaw">
+	<meta name="twitter:description" content="Now I am becoming one of the snobs™ with the first sentence in the following paragraph. Here we go.
+I had Claude Code1 write me a pair of git utilities: git freeze and git thaw.
+First of all: “to thaw” means “to defrost”:
+To change from a frozen solid to a liquid by gradual warming.
+Perhaps git unfreeze would have been more intuitive, let’s leave the bikeshedding to another day though.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "git freeze, git thaw",
+      "description": "Now I am becoming one of the snobs™ with the first sentence in the following paragraph. Here we go.\nI had Claude Code1 write me a pair of git utilities: git …",
+      "url": "https://perrotta.dev/2025/03/git-freeze-git-thaw/",
+      "datePublished": "2025-03-19T13:27:43+01:00",
+      "dateModified": "2026-07-29T14:29:54+02:00",
+      "author": {"@type":"Person","name":"Thiago Perrotta","url":"https://perrotta.dev/"},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://perrotta.dev/2025/03/git-freeze-git-thaw/"
+      },"keywords": ["bestof","claude","dev","git","pre-commit"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [{"@type":"ListItem","item":"https://perrotta.dev","name":"Home","position":1},{"@type":"ListItem","item":"https://perrotta.dev/posts/","name":"Posts","position":2},{"@type":"ListItem","name":"git freeze, git thaw","position":3}]
+    }
+  ]
+}
+</script><meta name="referrer" content="no-referrer-when-downgrade">
+  <link rel="icon" href="https://perrotta.dev/favicon.ico"><link rel="canonical" href="https://perrotta.dev/2025/03/git-freeze-git-thaw/"><link rel="alternate" type="text/markdown" href="https://perrotta.dev/2025/03/git-freeze-git-thaw/index.md" title="git freeze, git thaw"><link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="CC BY-NC-SA 4.0">
+  <link rel="author" href="https://perrotta.dev/" title="Thiago Perrotta"><link rel="stylesheet" href="/css/site.min.0f0ea1a10d0fe393b36da7477583034ec06f2e7e86c713218bff6f6911a77cbc.css">
+
+  <link rel="apple-touch-icon" href="https://perrotta.dev/apple-touch-icon.webp">
+</head>
+
+<body>
+  <div class="h-card" style="display:none;">
+    <a class="p-name u-url" href="https://perrotta.dev/">Thiago Perrotta</a>
+    <span class="p-nickname">thiagowfx</span><a class="u-email" href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;">&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;</a>
+    <img class="u-photo" src="https://perrotta.dev/thiagowfx.webp" alt="Thiago Perrotta">
+  </div>
+  <header>
+    <div class="header-top">
+      <a href="/" class="title" aria-label="not just serendipity">
+        <img src='https://perrotta.dev/thiagowfx.webp' alt="thiagowfx's avatar" width="32" height="32" fetchpriority="high">
+        <h1 class="title">¬ just serendipity 🍀<span class="visually-hidden"> (not just serendipity)</span></h1>
+      </a>
+      <div class="header-buttons">
+
+         <button id="search-toggle" aria-label="Search" title="Search (Ctrl/Cmd+K)">
+           <span id="search-toggle-icon">🔍</span>
+         </button>
+         <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+           <span id="theme-toggle-icon">☀️</span>
+         </button>
+       </div>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="/tags/bestof/">
+        <span class="nav-text">★</span>
+      </a>
+      <a href="/tags/bloggify/">
+        <span class="nav-text">🤖</span>
+      </a>
+      <a href="/posts/">
+        <span class="nav-text">Blog</span>
+      </a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-trigger" popovertarget="nav-dropdown-menu">
+          <span class="nav-text">More</span>
+          <span class="nav-dropdown-arrow">▼</span>
+        </button>
+        <div id="nav-dropdown-menu" class="nav-dropdown-menu" popover>
+          <a href="/search/" class="nav-dropdown-item">🔍 Search</a>
+          <a href="/blogroll/" class="nav-dropdown-item">📰 Blogroll</a>
+          <a href="/tags/" class="nav-dropdown-item">🏷️ Tags</a>
+          <a href="/categories/" class="nav-dropdown-item">📂 Categories</a>
+          <a href="/calendar/" class="nav-dropdown-item">📅 Calendar</a>
+          <a href="/graph/" class="nav-dropdown-item">🕸️ Graph</a>
+          <a href="/random/" class="nav-dropdown-item">🎲 Random</a>
+          <a href="/books/" class="nav-dropdown-item">📚 Books</a>
+          <a href="/tv-shows/" class="nav-dropdown-item">📺 TV Shows</a>
+          <a href="/projects/" class="nav-dropdown-item">🛠️ Projects</a>
+          <a href="/pomodoro/" class="nav-dropdown-item">🍅 Pomodoro</a>
+          <a href="/radio/" class="nav-dropdown-item">📻 Radio</a>
+          <a href="/cursed-knowledge/" class="nav-dropdown-item">👻 Cursed Knowledge</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+<script>
+  document.addEventListener('keydown', function(event) {
+    if (event.target.closest('input:not([type="hidden"]), textarea, [contenteditable="true"]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'j' || event.key === 'ArrowLeft') {
+      const prev = document.querySelector('[data-nav="prev"]');
+      if (prev && prev.href) window.location.href = prev.href;
+    } else if (event.key === 'k' || event.key === 'ArrowRight') {
+      const next = document.querySelector('[data-nav="next"]');
+      if (next && next.href) window.location.href = next.href;
+    }
+  });
+</script>
+<a href="https://perrotta.dev/2025/03/terraform-rename-resources/" data-nav="prev" hidden></a>
+<a href="https://perrotta.dev/2025/03/npm-install-before-test/" data-nav="next" hidden></a>
+<article class="h-entry">
+<div class="article-header">
+  <h2>
+    <span>★</span>
+    <span class="p-name">git freeze, git thaw</span>
+  </h2>
+  <div class="article-header-actions">
+      <button class="copy-markdown-btn" type="button" data-copy-markdown="/2025/03/git-freeze-git-thaw/index.md" data-copy-source="https://perrotta.dev/2025/03/git-freeze-git-thaw/" aria-label="Copy as Markdown" title="Copy as Markdown (Ctrl/Cmd/Alt-click to view source)">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <a class="view-markdown-link" href="/2025/03/git-freeze-git-thaw/index.md" aria-label="View as Markdown" title="View as Markdown">
+        <svg aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></svg>
+      </a>
+    <button id="fullscreen-btn" class="fullscreen-btn" aria-label="Toggle fullscreen mode" title="Toggle fullscreen mode (f)">
+      <span id="fullscreen-icon">⛶</span>
+    </button>
+  </div>
+</div>
+<p>
+  
+  <span class="pubdate-single">
+    <time class="dt-published" datetime='2025-03-19T13:27:43&#43;01:00'>
+      19 Mar, 2025
+    </time>
+     • 565 words   • 3 min 
+    
+    • updated <time datetime='2026-07-29'>29 Jul, 2026</time>
+    
+  </span>
+  
+</p>
+    <div class="old-entry-warning" role="note">
+      ⚠️ This post is over one year old. It may no longer be up to date or relevant. Opinions may have changed.
+    </div><div class="e-content"> <p>Now I am becoming one of the snobs™ with the first sentence in the following
+paragraph. Here we go.</p>
+<p>I had <a href="https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview">Claude
+Code</a><sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>
+write me a pair of <code>git</code> utilities: <code>git freeze</code> and <code>git thaw</code>.</p>
+<p>First of all: &ldquo;to thaw&rdquo; means &ldquo;to defrost&rdquo;:</p>
+<blockquote>
+<p>To change from a frozen solid to a liquid by gradual warming.</p>
+</blockquote>
+<p>Perhaps <code>git unfreeze</code> would have been more intuitive, let&rsquo;s leave the
+bikeshedding to another day though.</p>
+<p>What should these utilities do? They are inspired by the ones with the same name
+in Chromium
+<a href="https://www.chromium.org/developers/how-tos/install-depot-tools/">depot_tools</a>.
+<a href="https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/depot_tools_tutorial.html#_setting_up">Direct
+link</a>:</p>
+<blockquote>
+<p><a href="https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/git-freeze.html"><code>git-freeze(1)</code></a>
+allows you to put the current branch in &lsquo;suspended animation&rsquo; by committing
+your changes to a specially-named commit on the top of your current branch.
+When you come back to your branch later, you can just run
+<a href="https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/git-thaw.html"><code>git-thaw(1)</code></a>
+to get your work-in-progress changes back to what they were.</p>
+</blockquote>
+<p>Installing
+<a href="https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/depot_tools.html"><code>depot_tools(7)</code></a>
+just to get these two utilities is too bloated though. The security software at
+work flagged it as malware<sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup>. And they didn&rsquo;t even bother to package it for
+Linux distributions in the first place.</p>
+<h2 id="git-freeze">
+  <a href="https://github.com/thiagowfx/.dotfiles/blob/master/git/.bin/git-freeze"><code>git-freeze</code></a>
+  <a class="heading-anchor" href="#git-freeze" aria-label="Link to this section">#</a>
+</h2>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="cp">#!/bin/sh
+</span></span></span><span class="line"><span class="cl"><span class="c1">#</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># git-freeze - Stage all files and create a git-freeze commit</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nb">set</span> -e
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Check if we&#39;re inside a git repository</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> <span class="o">[</span> <span class="s2">&#34;</span><span class="k">$(</span>git rev-parse --is-inside-work-tree 2&gt;/dev/null<span class="k">)</span><span class="s2">&#34;</span> !<span class="o">=</span> <span class="s2">&#34;true&#34;</span> <span class="o">]</span><span class="p">;</span> <span class="k">then</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">echo</span> <span class="s2">&#34;Error: Not in a git repository&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">exit</span> <span class="m">1</span>
+</span></span><span class="line"><span class="cl"><span class="k">fi</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Stage all changes (tracked and untracked)</span>
+</span></span><span class="line"><span class="cl">git add -A
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Create a commit with the freeze message</span>
+</span></span><span class="line"><span class="cl">git commit -m <span class="s2">&#34;git-freeze&#34;</span> -n
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nb">echo</span> <span class="s2">&#34;Git freeze created successfully&#34;</span></span></span></code></pre></div>
+</div>
+<h2 id="git-thaw">
+  <a href="https://github.com/thiagowfx/.dotfiles/blob/master/git/.bin/git-thaw"><code>git-thaw</code></a>
+  <a class="heading-anchor" href="#git-thaw" aria-label="Link to this section">#</a>
+</h2>
+<div class="codeblock" data-lang="shell">
+   <div class="codeblock-header">
+     <span class="codeblock-language">shell</span>
+     <span class="codeblock-actions"><button class="codeblock-copy" type="button" data-copy-code title="Copy"><svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>
+   </div>
+   <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="cp">#!/bin/sh
+</span></span></span><span class="line"><span class="cl"><span class="c1">#</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># git-thaw - Undo a git-freeze operation</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nb">set</span> -e
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Check if we&#39;re inside a git repository</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> <span class="o">[</span> <span class="s2">&#34;</span><span class="k">$(</span>git rev-parse --is-inside-work-tree 2&gt;/dev/null<span class="k">)</span><span class="s2">&#34;</span> !<span class="o">=</span> <span class="s2">&#34;true&#34;</span> <span class="o">]</span><span class="p">;</span> <span class="k">then</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">echo</span> <span class="s2">&#34;Error: Not in a git repository&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">exit</span> <span class="m">1</span>
+</span></span><span class="line"><span class="cl"><span class="k">fi</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Check if there&#39;s at least one commit</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> ! git rev-parse --verify HEAD &gt;/dev/null 2&gt;<span class="p">&amp;</span>1<span class="p">;</span> <span class="k">then</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">echo</span> <span class="s2">&#34;Error: No commits yet&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">exit</span> <span class="m">1</span>
+</span></span><span class="line"><span class="cl"><span class="k">fi</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Check if the last commit is a git-freeze commit</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> ! git log -n <span class="m">1</span> --pretty<span class="o">=</span>%B <span class="p">|</span> grep -q <span class="s2">&#34;^git-freeze</span>$<span class="s2">&#34;</span><span class="p">;</span> <span class="k">then</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">echo</span> <span class="s2">&#34;Error: Last commit is not a git-freeze commit&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="nb">exit</span> <span class="m">1</span>
+</span></span><span class="line"><span class="cl"><span class="k">fi</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Undo the git-freeze commit</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> git rev-parse --verify HEAD^ &gt;/dev/null 2&gt;<span class="p">&amp;</span>1<span class="p">;</span> <span class="k">then</span>
+</span></span><span class="line"><span class="cl">  <span class="c1"># If there&#39;s a parent commit, reset to it</span>
+</span></span><span class="line"><span class="cl">  git reset <span class="s2">&#34;HEAD^&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="k">else</span>
+</span></span><span class="line"><span class="cl">  <span class="c1"># If it&#39;s the initial commit, delete the reference and unstage everything</span>
+</span></span><span class="line"><span class="cl">  git update-ref -d HEAD
+</span></span><span class="line"><span class="cl">  git restore --staged .
+</span></span><span class="line"><span class="cl"><span class="k">fi</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nb">echo</span> <span class="s2">&#34;Git freeze thawed successfully&#34;</span></span></span></code></pre></div>
+</div>
+<h2 id="post-ai-cleanup">
+  Post-AI cleanup
+  <a class="heading-anchor" href="#post-ai-cleanup" aria-label="Link to this section">#</a>
+</h2>
+<p>The only change I had to make was to add <code>-n</code> to <code>git commit</code> in <code>git-freeze</code> so
+that pre-commit hooks would be skipped upon freeze.</p>
+<h2 id="usage">
+  Usage
+  <a class="heading-anchor" href="#usage" aria-label="Link to this section">#</a>
+</h2>
+<ul>
+<li>
+<p>Within an existing <code>git</code> repository, do some work in a custom branch.</p>
+</li>
+<li>
+<p>Decide that something else more important and/or urgent needs your attention.
+Let go of <a href="https://git-scm.com/docs/git-worktree">git worktrees</a> in this
+instance.</p>
+</li>
+<li>
+<p><code>git freeze</code></p>
+</li>
+<li>
+<p>Switch to a new branch. Do whatever. Done.</p>
+</li>
+<li>
+<p><code>git checkout &lt;your previous branch&gt;</code></p>
+</li>
+<li>
+<p><code>git thaw</code></p>
+</li>
+<li>
+<p>Resume your previous work. Profit.</p>
+</li>
+</ul>
+<p><strong>Edit(2025-03-20)</strong>: A friend asked that is the difference between <code>git freeze</code>
+and <code>git stash</code>. The main difference is that <code>git stash</code> does not handle files
+not yet tracked by <code>git</code>, whereas <code>git freeze</code> does. I think of <code>freeze</code> as the
+equivalent of completely clearing up my physical desk of all objects so that I
+can focus on something else. <span class="post-end-mark">∎</span></p>
+<div class="footnotes" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn:1">
+<p><em>An agentic coding tool made by Anthropic. Currently in beta as a research
+preview.</em>&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:2">
+<p>In hindsight that&rsquo;s not even surprising.&#160;<a href="#fnref:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+</ol>
+</div>
+ </div><div class="post-footer-meta">
+<p style="text-align: center; margin: 2em 0 1em;">— § —</p>
+<div style="display: flex; justify-content: space-between">
+  
+  <p style="margin: 0;">
+    Reply via
+    <a
+      href="mailto:&#x73;&#x65;&#x72;&#x65;&#x6e;&#x64;&#x69;&#x70;&#x69;&#x74;&#x79;&#x40;&#x70;&#x65;&#x72;&#x72;&#x6f;&#x74;&#x74;&#x61;&#x2e;&#x64;&#x65;&#x76;?subject=Reply to: git freeze, git thaw"
+      >email</a
+    >
+  </p>
+  
+  
+  <p style="margin: 0;"><a href="https://perrotta.dev/tags/bestof/">#bestof</a> <a href="https://perrotta.dev/tags/claude/">#claude</a> <a href="https://perrotta.dev/tags/dev/">#dev</a> <a href="https://perrotta.dev/tags/git/">#git</a> <a href="https://perrotta.dev/tags/pre-commit/">#pre-commit</a>
+  </p>
+  
+</div>
+</div><div class="related-posts" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem; margin-top: 1.5rem;"><h4 id="related-posts" style="margin-top: 0;">Related Posts</h4>
+  <section style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;"><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2025/12/git-stash-untracked-files/">git: stash untracked files</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">As I write this very post, this is what my git repository status looks like:
+shell % git st ## master...origin/master ?? …</p><small style="color: var(--color-gray);">Dec 22, 2025</small>
+    </article><article style="flex: 1 1 250px; padding: 1rem; background: var(--code-bg); border-radius: .25rem; color: var(--text-color);">
+      <h5 style="margin-top: 0; margin-bottom: .5rem; color: var(--heading-color);">
+        <a href="https://perrotta.dev/2026/05/worktrunk/">Worktrunk</a>
+      </h5><p style="margin: .5rem 0; font-size: .9rem;">Worktrunk:
+Git worktree management for parallel AI agent workflows
+I stumbled upon worktrunk (wt) due to a fortunate coincidence, serendipity at its …</p><small style="color: var(--color-gray);">May 25, 2026</small>
+    </article></section><p class="previously" style="margin-bottom: 0; margin-top: 0.5rem;"><a href="https://perrotta.dev/2025/03/using-keep-sorted-to-keep-your-~-.gitconfig-tidy/" title="Using keep-sorted to keep your ~/.gitconfig tidy">Previously</a>, <a href="https://perrotta.dev/2025/02/github-distributed-codeowners/" title="GitHub Distributed CODEOWNERS">previously</a>, <a href="https://perrotta.dev/2025/01/yaml-enforce-schema-linting/" title="YAML: enforce schema linting">previously</a>, <a href="https://perrotta.dev/2025/01/git-configure-identities-for-work/" title="git: configure identities for work">previously</a>, <a href="https://perrotta.dev/2024/12/keep-sorted/" title="Keep sorted">previously</a>.
+  </p></div><div class="backlinks" style="border: 2px solid var(--border-color); border-radius: .5rem; padding: 1.5rem 1.5rem 1rem; margin-top: 1.5rem;">
+  <h4 id="backlinks" style="margin-top: 0; margin-bottom: 0.25rem;">Backlinks</h4>
+  <ul style="margin-bottom: 0;"><li>
+      <a href="https://perrotta.dev/2025/12/git-stash-untracked-files/">git: stash untracked files</a>
+      <small style="color: var(--color-gray);">(Dec 22, 2025)</small>
+    </li></ul>
+</div><div class="mini-graph">
+  <h4 id="connections"><a href="/graph/">Connections</a></h4>
+  <svg
+    viewBox="0 0 640 232"
+    role="img"
+    aria-label="Posts with direct links or shared tags"
+    preserveAspectRatio="xMidYMid meet"
+    paint-order="stroke">
+    <defs>
+      <marker
+        id="mini-graph-arrow"
+        viewBox="0 0 10 10"
+        refX="5"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto">
+        <path d="M0,0 L10,5 L0,10 Z" />
+      </marker>
+    </defs><path class="mini-graph-direct-edge" marker-mid="url(#mini-graph-arrow)" d="M261,50 L324.5,50 L388,50" /><path class="mini-graph-tag-edge" d="M400,59 L244,137" /><path class="mini-graph-tag-edge" d="M244,159 L290,189" /><path class="mini-graph-tag-edge" d="M244,159 L510,189" /><path class="mini-graph-tag-edge" d="M400,59 L348,137" /><path class="mini-graph-tag-edge" d="M348,159 L290,189" /><path class="mini-graph-tag-edge" d="M348,159 L510,189" /><path class="mini-graph-tag-edge" d="M400,59 L452,137" /><path class="mini-graph-tag-edge" d="M452,159 L290,189" /><path class="mini-graph-tag-edge" d="M452,159 L510,189" /><path class="mini-graph-tag-edge" d="M400,59 L556,137" /><path class="mini-graph-tag-edge" d="M556,159 L290,189" /><path class="mini-graph-tag-edge" d="M556,159 L510,189" /><text class="mini-graph-header" x="242" y="14" text-anchor="end">Linked from</text><text class="mini-graph-header mini-graph-tag-header" x="400" y="114" text-anchor="middle">Shared tags</text><a class="mini-graph-direct" href="https://perrotta.dev/2025/12/git-stash-untracked-files/">
+        <title>git: stash untracked files</title>
+        <circle class="mini-graph-direct-node" cx="252" cy="50" r="5.5" />
+        <text class="mini-graph-direct-label" x="242" y="50" text-anchor="end" dy="0.35em">git: stash untracked files</text>
+      </a><a class="mini-graph-tag-node" href="/tags/bestof/">
+        <title>View posts tagged bestof</title>
+        <rect x="200" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="244" y="148" text-anchor="middle" dy="0.35em">#bestof</text>
+      </a><a class="mini-graph-tag-node" href="/tags/dev/">
+        <title>View posts tagged dev</title>
+        <rect x="304" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="348" y="148" text-anchor="middle" dy="0.35em">#dev</text>
+      </a><a class="mini-graph-tag-node" href="/tags/git/">
+        <title>View posts tagged git</title>
+        <rect x="408" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="452" y="148" text-anchor="middle" dy="0.35em">#git</text>
+      </a><a class="mini-graph-tag-node" href="/tags/pre-commit/">
+        <title>View posts tagged pre-commit</title>
+        <rect x="512" y="138" width="88" height="20" rx="10" />
+        <text class="mini-graph-tag-key" x="556" y="148" text-anchor="middle" dy="0.35em">#pre-commit</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2026/05/worktrunk/">
+        <title>Worktrunk</title>
+        <circle class="mini-graph-tag-post-node" cx="290" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="290" y="215" text-anchor="middle">Worktrunk</text>
+      </a><a class="mini-graph-tag" href="https://perrotta.dev/2025/03/using-keep-sorted-to-keep-your-~-.gitconfig-tidy/">
+        <title>Using keep-sorted to keep your ~/.gitconfig tidy</title>
+        <circle class="mini-graph-tag-post-node" cx="510" cy="196" r="4.5" />
+        <text class="mini-graph-tag-label" x="510" y="215" text-anchor="middle">Using keep-sorted to keep…</text>
+      </a><circle class="mini-graph-current" cx="400" cy="50" r="7" />
+    <text class="mini-graph-current-label" x="400" y="70" text-anchor="middle">git freeze, git thaw</text>
+  </svg><div class="mini-graph-list"><p class="mini-graph-list-header mini-graph-list-direct-header">Linked from</p>
+      <ul class="mini-graph-list-direct"><li><a href="https://perrotta.dev/2025/12/git-stash-untracked-files/">git: stash untracked files</a></li></ul><p class="mini-graph-list-header">Shared tags</p>
+      <ul class="mini-graph-list-tags"><li>
+            <a href="https://perrotta.dev/2026/05/worktrunk/">Worktrunk</a>
+            <small>(<a href="/tags/bestof/">bestof</a>, <a href="/tags/dev/">dev</a>, <a href="/tags/git/">git</a>, <a href="/tags/pre-commit/">pre-commit</a>)</small>
+          </li><li>
+            <a href="https://perrotta.dev/2025/03/using-keep-sorted-to-keep-your-~-.gitconfig-tidy/">Using keep-sorted to keep your ~/.gitconfig tidy</a>
+            <small>(<a href="/tags/bestof/">bestof</a>, <a href="/tags/dev/">dev</a>, <a href="/tags/git/">git</a>, <a href="/tags/pre-commit/">pre-commit</a>)</small>
+          </li></ul></div>
+</div><a class="u-url" href="https://perrotta.dev/2025/03/git-freeze-git-thaw/" aria-hidden="true" style="display:none;"></a>
+<span class="p-author h-card" style="display:none;">
+  <a class="p-name u-url" href="https://perrotta.dev/" rel="author">Thiago Perrotta</a>
+</span>
+</article>
+  </main>
+  <hr>
+  <footer>
+    <span>
+      © 2013 - 2026 Thiago Perrotta ·
+a fork of <a href="https://github.com/janraasch/hugo-bearblog/">hugo ʕ•ᴥ•ʔ bear</a> · <a href="/colophon">colophon</a> · <a href="/contact">contact</a> · <a href="https://perrotta.dev/index.xml">rss</a> · <a href="https://uptime.perrotta.dev/status/indianapolis">status</a>
+    </span>
+
+    <div class="badge-wrapper">
+      <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License">
+        <img src="https://perrotta.dev/vendor/cc-by-nc-sa-4.0-88x31.webp" width="88" height="31" alt="Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License" loading="lazy">
+      </a>
+      <a target="_blank" href="https://indieweb.org/" title="IndieWebCamp">
+        <img src="https://perrotta.dev/vendor/indieweb88x31-flat.webp" width="88" height="31" alt="IndieWebCamp" loading="lazy">
+      </a>
+      <a target="_blank" href="https://512kb.club" title="512kb.club badge">
+        <img src="https://perrotta.dev/vendor/green-team.webp" width="88" height="31" alt="a proud member of the green team of 512KB club" loading="lazy">
+      </a>
+      <a target="_blank" href="https://powrss.com/" title="powRSS">
+        <img src="https://perrotta.dev/vendor/powrss-88-31.webp" width="88" height="31" alt="powRSS" loading="lazy">
+      </a>
+      <a target="_blank" href="https://www.vim.org/" title="Vim text editor">
+        <img src="https://perrotta.dev/vendor/vim.webp" width="88" height="31" alt="Vim text editor" loading="lazy">
+      </a>
+      <a target="_blank" href="https://edleeman.co.uk/cookie-zero/" title="Cookie Zero">
+        <img src="https://perrotta.dev/vendor/cookiezero.webp" width="88" height="31" alt="Cookie Zero" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/nu/?doc=https://perrotta.dev/" title="Valid HTML5">
+        <img src="https://perrotta.dev/vendor/html5-validator-badge.webp" width="88" height="31" alt="Valid HTML5" loading="lazy">
+      </a>
+      <a target="_blank" href="https://validator.w3.org/feed/check.cgi?url=https://perrotta.dev/index.xml" title="Valid RSS feed">
+        <img src="https://perrotta.dev/vendor/valid-rss-rogers.webp" width="88" height="31" alt="Valid RSS feed" loading="lazy">
+      </a>
+    </div>
+  </footer><dialog id="search-modal" class="search-modal" aria-label="Search" closedby="any">
+  <div class="search-modal-header">
+    <input type="text" id="search-modal-input" placeholder="Search posts... (use * as wildcard)" autocomplete="off">
+    <kbd class="search-modal-kbd">ESC</kbd>
+    <form class="search-modal-close-form" method="dialog">
+      <button class="search-modal-close" type="submit" aria-label="Close search" title="Close search">×</button>
+    </form>
+  </div>
+  <label class="search-content-toggle search-modal-content-toggle">
+    <input type="checkbox" id="search-modal-content-toggle">
+    Search post content
+  </label>
+  <div id="search-modal-info" class="search-info"></div>
+  <div id="search-modal-results" class="search-modal-results"></div>
+</dialog>
+<script type="module">
+  import { SearchIndex } from '\/js\/search.min.338ef3fdd4dadfd658d4ba5ea17bb4aa974582e63b2b9f44d9f1a2db6b2cd576.js';
+
+  const modal = document.getElementById('search-modal');
+  const modalInput = document.getElementById('search-modal-input');
+  const modalResults = document.getElementById('search-modal-results');
+  const modalInfo = document.getElementById('search-modal-info');
+  const contentSearch = document.getElementById('search-modal-content-toggle');
+  const lang = 'en' || 'en';
+  const langPath = lang === 'en' ? '' : '/' + lang;
+  const search = new SearchIndex(langPath);
+
+  const debounce = (fn, delay) => {
+    let timeout;
+    return (...args) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn(...args), delay);
+    };
+  };
+
+  const escapeHtml = (text) => {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  };
+
+  const highlightMatch = (text, query) => {
+    if (!text) return '';
+    const escaped = escapeHtml(text);
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    return terms.reduce((result, term) => {
+      const pattern = term.includes('*')
+        ? term.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^\\s]*')
+        : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return result.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+    }, escaped);
+  };
+
+  const loadSearchIndex = () => {
+    if (search.posts !== null) return Promise.resolve(search.posts);
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    return search.loadPosts()
+      .then(posts => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = '';
+        return posts;
+      })
+      .catch(err => {
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Search index load error:', err);
+      });
+  };
+
+  const performSearch = (query) => {
+    if (!search.posts) return;
+
+    const q = query.toLowerCase().trim();
+    if (q.length === 0) {
+      modalResults.innerHTML = '';
+      modalInfo.textContent = '';
+      return;
+    }
+
+    const results = search.search(q, search.posts, contentSearch.checked);
+    if (results.length === 0) {
+      modalInfo.textContent = 'No results found';
+      modalResults.innerHTML = '';
+      return;
+    }
+
+    modalInfo.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`;
+    modalResults.innerHTML = results.slice(0, 20).map(({ post }, i) => {
+      const tags = (post.tags ?? [])
+        .map(t => `<span class="search-tag">#${escapeHtml(t)}</span>`)
+        .join(' ');
+
+      return `
+        <a href="${escapeHtml(post.url)}" class="search-modal-result${i === 0 ? ' active' : ''}" data-index="${i}">
+          <span class="search-modal-result-title">${highlightMatch(post.title, query)}</span>
+          <span class="search-modal-result-meta">
+            <span class="search-result-date">${escapeHtml(post.date)}</span>
+            ${tags ? ` · ${tags}` : ''}
+          </span>
+        </a>
+      `;
+    }).join('');
+  };
+
+  let activeIndex = 0;
+
+  const updateActive = (newIndex) => {
+    const items = modalResults.querySelectorAll('.search-modal-result');
+    if (items.length === 0) return;
+    activeIndex = Math.max(0, Math.min(newIndex, items.length - 1));
+    items.forEach((item, i) => item.classList.toggle('active', i === activeIndex));
+    items[activeIndex].scrollIntoView({ block: 'nearest' });
+  };
+
+  const openModal = () => {
+    if (modal.open) return;
+    modal.showModal();
+    modalInput.focus();
+    loadSearchIndex().then(() => {
+      if (modalInput.value) performSearch(modalInput.value);
+    });
+  };
+
+  modal.addEventListener('close', () => {
+    modalInput.value = '';
+    modalResults.innerHTML = '';
+    modalInfo.textContent = '';
+    activeIndex = 0;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    }
+  });
+
+  modalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActive(activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      const items = modalResults.querySelectorAll('.search-modal-result');
+      if (items[activeIndex]) items[activeIndex].click();
+    }
+  });
+
+  const searchToggle = document.getElementById('search-toggle');
+  if (searchToggle) searchToggle.addEventListener('click', openModal);
+
+  modalInput.addEventListener('input', debounce((e) => {
+    activeIndex = 0;
+    performSearch(e.target.value);
+  }, 150));
+  contentSearch.addEventListener('change', () => {
+    activeIndex = 0;
+    if (!contentSearch.checked) {
+      performSearch(modalInput.value);
+      return;
+    }
+
+    modalInfo.textContent = 'Loading search index';
+    modalInfo.classList.add('loading');
+    search.loadContent()
+      .then(() => {
+        modalInfo.classList.remove('loading');
+        performSearch(modalInput.value);
+      })
+      .catch(err => {
+        contentSearch.checked = false;
+        modalInfo.classList.remove('loading');
+        modalInfo.textContent = 'Error loading search index';
+        console.error('Content search index load error:', err);
+      });
+  });
+</script>
+
+  <script src="/js/main.min.d1e6b4e53eeda413a2eb7b2ec1ef740096d0229c3fc3d75be675915a3cc7f86e.js" defer></script>
+</body>
+
+</html>
